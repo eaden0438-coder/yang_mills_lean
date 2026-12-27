@@ -27,17 +27,17 @@ Toolchain: `leanprover/lean4:v4.37.0-rc1`. Mathlib revision: `v4.37.0-rc1`.
 lake build YMNative
 ```
 
-The closed statements are:
+The official problem is placed at the beginning as a definition. The closed theorems are listed with it:
 
 | File | Name | Role |
 | --- | --- | --- |
-| `YMNative/OfficialOriginalProblem.lean` | `officialOriginalProblem` | official problem, placed at the beginning |
+| `YMNative/OfficialOriginalProblem.lean` | `officialOriginalProblem` | definition: official problem, placed at the beginning |
 | `YMNative/OfficialOriginalProblem.lean` | `derived_pulled_apart_micromass` | derived statement |
 | `YMNative/TransferOddSector.lean` | `landing_closed_pi` | proof of the derived statement |
 | `YMNative/OfficialOriginalProblem.lean` | `derived_closes_official_original_problem` | derived statement closes the official problem |
 | `YMNative/TransferOddSector.lean` | `official_original_problem_at_start` | official problem at the start, joined to the landing |
 
-`lake build YMNative` completed successfully. These theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+`lake build YMNative` completed successfully. The closed theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 The Lean files in `YMNative/` are the modules used by this closed result.
 
