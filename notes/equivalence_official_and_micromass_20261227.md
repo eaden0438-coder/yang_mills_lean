@@ -62,7 +62,7 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 
 ## 3. 左边怎样写出官方原题
 
-左边不再用 `deltaFPi`、`microMass` 和 `betaAt`。
+左边不再用 `deltaFPi` 和 `microMass`。
 
 存在。每一个正物理尺度上，周期配分函数和扭转配分函数都为正：
 

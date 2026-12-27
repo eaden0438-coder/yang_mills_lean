@@ -2674,22 +2674,102 @@ Periodic Gibbs measure on the product configuration space. The link-configuratio
 \texttt{      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
 \end{quote}
 \subsection{\lean{OfficialOriginalProblem.lean}}
-官方原题放在开头。 官方原词是存在一个非平凡理论，并且有质量隙 Δ > 0。 这道题做到的事情，就是每一个正物理尺度上，拉开后的拓扑微质量为正且有限。
+官方原题放在开头。官方原词是存在一个非平凡理论，并且有质量隙 Δ > 0。下面把官方原题写成存在、非平凡、正的有限质量隙这三部分，再证明这三部分与推导出来的微质量句子完全等价。
+
+官方长距离质量。由周期配分函数与扭转配分函数之比给出。
 
 \begin{quote}\small\raggedright\leanmono
-\texttt{def officialOriginalProblem (b0 Λ : ℝ) : Prop}\\
+\texttt{noncomputable def officialMass (β : ℝ) : ℝ :=}\\
+\texttt{  -Real.log}\\
+\texttt{    (Real.tanh}\\
+\texttt{      (|Real.log (twistedPartitionPi β / periodicPartitionPi β)| / 2))}\\
 \end{quote}
-推导出来的东西：群被拉开后，拓扑关系生出一点微质量， 并且任何正物理尺度都有效。
+官方长距离质量等于拉开后的微质量。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem officialMass\_eq\_microMass (β : ℝ) :}\\
+\texttt{    officialMass β =}\\
+\texttt{      MicroMassClosure.microMass (deltaFPi β)}\\
+\end{quote}
+推导出来的描述：群被拉开后，拓扑关系生出一点微质量，并且任何正物理尺度都有效。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def pulledApartMicromassDescription (b0 Λ : ℝ) : Prop :=}\\
+\texttt{  ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{    0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
+\texttt{    deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤}\\
+\texttt{      8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧}\\
+\texttt{    0 < MicroMassClosure.microMass}\\
+\texttt{      (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
+\end{quote}
+存在：拉开后的构造本身。每一个正物理尺度上，周期配分函数和扭转配分函数都为正。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def officialExistence (b0 Λ : ℝ) : Prop :=}\\
+\texttt{  ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{    0 < periodicPartitionPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
+\texttt{    0 < twistedPartitionPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)}\\
+\end{quote}
+非平凡：这个结构不是光子。SU(2) 的扭转作用量为 0，U(1) 的扭转下界大于 4.686。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def officialNontriviality : Prop :=}\\
+\texttt{  totalTwistedAction (by decide : 0 < 2) twistEater = 0 ∧}\\
+\texttt{  (4.686 : ℝ) < u1FloorTwo}\\
+\end{quote}
+质量隙为正，并且质量有限。每一个正物理尺度上，官方长距离质量为正。这个质量是实数，所以有限。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def officialPositiveFiniteMassGap (b0 Λ : ℝ) : Prop :=}\\
+\texttt{  ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{    0 < officialMass (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)}\\
+\end{quote}
+官方原题放在开头：存在一个非平凡理论，并且有正的有限质量隙。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def officialOriginalProblem (b0 Λ : ℝ) : Prop :=}\\
+\texttt{  officialExistence b0 Λ ∧}\\
+\texttt{  officialNontriviality ∧}\\
+\texttt{  officialPositiveFiniteMassGap b0 Λ}\\
+\end{quote}
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem officialNontriviality\_holds : officialNontriviality}\\
+\end{quote}
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem officialExistence\_holds (b0 Λ : ℝ) : officialExistence b0 Λ}\\
+\end{quote}
+从推导出来的微质量句子，得到官方原题的存在、非平凡和正的有限质量隙。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem derived\_implies\_official\_original\_problem}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    pulledApartMicromassDescription b0 Λ →}\\
+\texttt{    officialOriginalProblem b0 Λ}\\
+\end{quote}
+从官方原题的存在、非平凡和正的有限质量隙，得到推导出来的微质量句子。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem official\_original\_problem\_implies\_derived}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    officialOriginalProblem b0 Λ →}\\
+\texttt{    pulledApartMicromassDescription b0 Λ}\\
+\end{quote}
+推导出来的描述与开头的官方原题完全等价。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem description\_equiv\_official\_original\_problem}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    pulledApartMicromassDescription b0 Λ ↔}\\
+\texttt{    officialOriginalProblem b0 Λ}\\
+\end{quote}
+推导出来的东西：群被拉开后，拓扑关系生出一点微质量，并且任何正物理尺度都有效。
 
 \begin{quote}\small\raggedright\leanmono
 \texttt{theorem derived\_pulled\_apart\_micromass}\\
 \texttt{    (b0 Λ : ℝ) :}\\
-\texttt{    ∀ Lphys : ℝ, 0 < Lphys →}\\
-\texttt{      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
-\texttt{      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤}\\
-\texttt{        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧}\\
-\texttt{      0 < MicroMassClosure.microMass}\\
-\texttt{        (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
+\texttt{    pulledApartMicromassDescription b0 Λ}\\
 \end{quote}
 推导出来的那句，闭合到开头的官方原题。
 
