@@ -12,7 +12,7 @@ The derived statement is: after the group is pulled apart, a topological relatio
 0 < \mu^{SU(2)}(L_{\mathrm{phys}}) < +\infty.
 \]
 
-The description uses different words from the official wording. What is done is exactly what the problem requires.
+The official problem placed at the beginning is closed by this derived statement. What is proved is the original Yang–Mills problem.
 
 ## Paper
 

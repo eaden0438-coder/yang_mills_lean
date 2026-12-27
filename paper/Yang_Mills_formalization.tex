@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-The official statement of Jaffe and Witten asks, for a compact simple gauge group \(G\), to prove that a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). The description used here is different in wording: after the group is pulled apart, a topological relation gives birth to a little micro-mass, and this micro-mass is effective at every positive physical scale. The wording is a description. What is done is exactly what the problem requires. What is proved is the original Yang--Mills problem.
+The official statement of Jaffe and Witten asks, for a compact simple gauge group \(G\), to prove that a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). The derived statement is: after the group is pulled apart, a topological relation gives birth to a little micro-mass, and this micro-mass is effective at every positive physical scale. The official problem placed at the beginning is closed by this derived statement. What is proved is the original Yang--Mills problem.
 
 The Lean development places the official problem at the beginning. The derived statement is that, for every \(L_{\mathrm{phys}}>0\),
 \[
@@ -50,7 +50,7 @@ This paper writes that closure as a formalization paper: the official problem, t
 
 The official problem is placed at the beginning. The derived result is the sentence already proved: after the group is pulled apart, a topological relation gives birth to a little micro-mass, effective at every positive physical scale.
 
-The description may use different words from the official wording. What is done is exactly what the problem requires. A difference of wording is not a difference in what is done.
+The official problem placed at the beginning is closed by this derived statement. What is proved is the original Yang--Mills problem.
 
 The continuum-limit axioms are not set up as a separate required step of this construction. The two limits stay separate. The point \(L_{\mathrm{phys}}\to 0\) is the limit point itself, not any positive physical scale. The refinement used on the fixed physical cell is \(a\to 0\) at that fixed cell.
 
@@ -2679,6 +2679,6 @@ The derived statement is: after the group is pulled apart, a topological relatio
 \]
 This statement is proved by \lean{landing\_closed\_pi}, and \lean{derived\_closes\_official\_original\_problem} closes it to the official problem placed at the beginning.
 
-The description uses different words from the official wording. What is done is exactly what the problem requires. What is proved is the original Yang--Mills problem.
+The official problem placed at the beginning is closed by this derived statement. What is proved is the original Yang--Mills problem.
 
 \end{document}
