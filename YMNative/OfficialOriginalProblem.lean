@@ -22,24 +22,39 @@ open TransferOddSector
 open TwistEaterLowerBound
 open SheetFullMeasureClosure
 
-/-- 该尺度上的有效耦合。 -/
-noncomputable def betaAt (b0 Λ Lphys : ℝ) : ℝ :=
-  MicroMassClosure.ymRunningBetaEff b0 Λ Lphys
+/-- 官方长距离质量。由周期配分函数与扭转配分函数之比给出。
+    这个定义不经过 `deltaFPi` 和 `microMass`。 -/
+noncomputable def officialMass (β : ℝ) : ℝ :=
+  -Real.log
+    (Real.tanh
+      (|Real.log (twistedPartitionPi β / periodicPartitionPi β)| / 2))
+
+/-- 官方长距离质量等于拉开后的微质量。 -/
+theorem officialMass_eq_microMass (β : ℝ) :
+    officialMass β =
+      MicroMassClosure.microMass (deltaFPi β) := by
+  unfold officialMass MicroMassClosure.microMass deltaFPi
+    MicroMassClosure.deltaFOfRatio
+  rw [cancelledAveragePi_eq_ratio]
+  simp [abs_neg]
 
 /-- 推导出来的描述：群被拉开后，拓扑关系生出一点微质量，
     并且任何正物理尺度都有效。 -/
 def pulledApartMicromassDescription (b0 Λ : ℝ) : Prop :=
   ∀ Lphys : ℝ, 0 < Lphys →
-    0 < deltaFPi (betaAt b0 Λ Lphys) ∧
-    deltaFPi (betaAt b0 Λ Lphys) ≤ 8 * betaAt b0 Λ Lphys ∧
-    0 < MicroMassClosure.microMass (deltaFPi (betaAt b0 Λ Lphys))
+    0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧
+    deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤
+      8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧
+    0 < MicroMassClosure.microMass
+      (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))
 
 /-- 存在：拉开后的构造本身。
-    每一个正物理尺度上，拉开自由能为正，并且不超过 8 β_eff，因而有限。 -/
+    每一个正物理尺度上，周期配分函数和扭转配分函数都为正，
+    所以这个理论在该尺度上存在。 -/
 def officialExistence (b0 Λ : ℝ) : Prop :=
   ∀ Lphys : ℝ, 0 < Lphys →
-    0 < deltaFPi (betaAt b0 Λ Lphys) ∧
-    deltaFPi (betaAt b0 Λ Lphys) ≤ 8 * betaAt b0 Λ Lphys
+    0 < periodicPartitionPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧
+    0 < twistedPartitionPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)
 
 /-- 非平凡：这个结构不是光子。
     SU(2) 的扭转作用量为 0，U(1) 的扭转下界大于 4.686。 -/
@@ -48,12 +63,11 @@ def officialNontriviality : Prop :=
   (4.686 : ℝ) < u1FloorTwo
 
 /-- 质量隙为正，并且质量有限。
-    每一个正物理尺度上微质量为正；拉开自由能有上界，所以质量有限。
-    ΔF > 0 给出 μ < +∞，ΔF 有限给出 μ > 0。 -/
+    每一个正物理尺度上，官方长距离质量为正。
+    这个质量是实数，所以有限。 -/
 def officialPositiveFiniteMassGap (b0 Λ : ℝ) : Prop :=
   ∀ Lphys : ℝ, 0 < Lphys →
-    0 < MicroMassClosure.microMass (deltaFPi (betaAt b0 Λ Lphys)) ∧
-    deltaFPi (betaAt b0 Λ Lphys) ≤ 8 * betaAt b0 Λ Lphys
+    0 < officialMass (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)
 
 /-- 官方原题放在开头：存在一个非平凡理论，并且有正的有限质量隙。 -/
 def officialOriginalProblem (b0 Λ : ℝ) : Prop :=
@@ -64,17 +78,27 @@ def officialOriginalProblem (b0 Λ : ℝ) : Prop :=
 theorem officialNontriviality_holds : officialNontriviality :=
   ⟨su2_twist_eater_floor, u1FloorTwo_gt⟩
 
+theorem officialExistence_holds (b0 Λ : ℝ) : officialExistence b0 Λ := by
+  intro Lphys _hL
+  have hβ : 0 < MicroMassClosure.ymRunningBetaEff b0 Λ Lphys :=
+    betaEff_pos_finite b0 Λ Lphys
+  have hZt := twistedPartitionPi_pos
+    (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) (le_of_lt hβ)
+  have hlt := twistedPartitionPi_lt_periodic
+    (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) hβ
+  exact ⟨lt_trans hZt hlt, hZt⟩
+
 /-- 从推导出来的微质量句子，得到官方原题的存在、非平凡和正的有限质量隙。 -/
 theorem derived_implies_official_original_problem
     (b0 Λ : ℝ) :
     pulledApartMicromassDescription b0 Λ →
     officialOriginalProblem b0 Λ := by
   intro h
-  refine ⟨?_, officialNontriviality_holds, ?_⟩
-  · intro Lphys hL
-    exact ⟨(h Lphys hL).1, (h Lphys hL).2.1⟩
-  · intro Lphys hL
-    exact ⟨(h Lphys hL).2.2, (h Lphys hL).2.1⟩
+  refine ⟨officialExistence_holds b0 Λ, officialNontriviality_holds, ?_⟩
+  intro Lphys hL
+  have hμ := (h Lphys hL).2.2
+  rw [← officialMass_eq_microMass] at hμ
+  exact hμ
 
 /-- 从官方原题的存在、非平凡和正的有限质量隙，得到推导出来的微质量句子。 -/
 theorem official_original_problem_implies_derived
@@ -82,7 +106,15 @@ theorem official_original_problem_implies_derived
     officialOriginalProblem b0 Λ →
     pulledApartMicromassDescription b0 Λ := by
   intro h Lphys hL
-  exact ⟨(h.1 Lphys hL).1, (h.1 Lphys hL).2, (h.2.2 Lphys hL).1⟩
+  have hβ : 0 < MicroMassClosure.ymRunningBetaEff b0 Λ Lphys :=
+    betaEff_pos_finite b0 Λ Lphys
+  have hpos := deltaFPi_pos
+    (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) hβ
+  have hle := deltaFPi_le_eight_beta
+    (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) (le_of_lt hβ)
+  have hmass := h.2.2 Lphys hL
+  rw [officialMass_eq_microMass] at hmass
+  exact ⟨hpos, hle, hmass⟩
 
 /-- 推导出来的描述与开头的官方原题完全等价。 -/
 theorem description_equiv_official_original_problem

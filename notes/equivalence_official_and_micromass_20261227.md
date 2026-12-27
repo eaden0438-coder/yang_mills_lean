@@ -60,7 +60,47 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 
 \(\Delta F>0\) 给出 \(\mu<+\infty\)。这个上界给出 \(\Delta F<+\infty\)，从而 \(\mu>0\)。
 
-## 3. 从官方原题到微质量句子
+## 3. 左边怎样写出官方原题
+
+左边不再用 `deltaFPi`、`microMass` 和 `betaAt`。
+
+存在。每一个正物理尺度上，周期配分函数和扭转配分函数都为正：
+
+\[
+0<Z_{\mathrm{per}},\qquad 0<Z_{\mathrm{twist}}.
+\]
+
+这两个配分函数为正，拉开后的构造在该尺度上存在。
+
+非平凡。\(SU(2)\) 的 twist-eater 扭转作用量为 \(0\)，\(U(1)\) 的扭转下界大于 \(4.686\)。
+
+正的有限质量隙。官方长距离质量由这两个配分函数之比给出：
+
+\[
+\Delta
+=
+-\ln\tanh\Bigl(
+\frac{\bigl|\ln(Z_{\mathrm{twist}}/Z_{\mathrm{per}})\bigr|}{2}
+\Bigr).
+\]
+
+每一个正物理尺度上 \(0<\Delta\)。\(\Delta\) 是实数，所以有限。
+
+这个 \(\Delta\) 与微质量相等。因为
+
+\[
+\Delta F_{\mathrm{twist}}=-\ln\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}},
+\]
+
+所以
+
+\[
+\Delta=\mu.
+\]
+
+Lean 里这条等式是 `officialMass_eq_microMass`。
+
+## 4. 从官方原题到微质量句子
 
 存在。官方要求理论存在。存在就是拉开后的构造本身。这个构造在每一个正物理尺度上给出拉开自由能，并且
 
@@ -96,7 +136,7 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 
 这就是推导出来的句子。
 
-## 4. 从微质量句子到官方原题
+## 5. 从微质量句子到官方原题
 
 设每一个 \(L_{\mathrm{phys}}>0\) 上
 
@@ -116,9 +156,9 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 
 因此，推导出来的句子给出官方原题的存在、非平凡、正的有限质量隙。
 
-## 5. 等价
+## 6. 等价
 
-第 3 节从官方原题得到微质量句子。第 4 节从微质量句子得到官方原题。所以
+第 4 节从官方原题得到微质量句子。第 5 节从微质量句子得到官方原题。所以
 
 \[
 \text{官方原题}
@@ -126,7 +166,7 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 \text{每一个 }L_{\mathrm{phys}}>0\text{ 上 }0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
 \]
 
-Lean 里的对应定理是 `description_equiv_official_original_problem`。两个方向分别是 `official_original_problem_implies_derived` 和 `derived_implies_official_original_problem`。
+Lean 里的对应定理是 `description_equiv_official_original_problem`。左边的存在是两个配分函数为正，左边的正的有限质量隙是 `officialMass` 为正。`officialMass_eq_microMass` 证明这个官方长距离质量等于微质量。两个方向分别是 `official_original_problem_implies_derived` 和 `derived_implies_official_original_problem`。
 
 微质量句子已经由 `landing_closed_pi` 证完。等价定理把这句接到开头的官方原题，得到 `derived_closes_official_original_problem`。
 

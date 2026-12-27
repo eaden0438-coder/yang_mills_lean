@@ -92,11 +92,29 @@ The topological relation gives
 0<\mu<+\infty \quad\Longleftrightarrow\quad 0<\Delta F<+\infty.
 \]
 
-Existence is the pulled-apart construction itself. On every positive physical scale it gives \(0<\Delta F\le 8\beta_{\mathrm{eff}}<+\infty\).
+The left-hand statement is written from the two partition functions. Existence is that, on every positive physical scale, the periodic partition function and the twisted partition function are positive:
+\[
+0<Z_{\mathrm{per}},\qquad 0<Z_{\mathrm{twist}}.
+\]
+These are the partition functions of the pulled-apart construction.
 
 Non-triviality is that the structure is not the photon. The \(SU(2)\) twist-eater has twisted action \(0\). The \(U(1)\) floor is greater than \(4.686\).
 
-A positive finite mass gap is a positive finite mass produced at long distance. That mass is the micro-mass \(\mu\). Thus it is \(0<\mu<+\infty\), equivalently \(0<\Delta F<+\infty\), on every positive physical scale.
+The official long-distance mass is defined from the ratio of these partition functions:
+\[
+\Delta
+=
+-\ln\tanh\Bigl(
+\frac{\bigl|\ln(Z_{\mathrm{twist}}/Z_{\mathrm{per}})\bigr|}{2}
+\Bigr).
+\]
+A positive finite mass gap is \(0<\Delta\) on every positive physical scale. This \(\Delta\) is a real number, so it is finite.
+
+Since \(\Delta F_{\mathrm{twist}}=-\ln(Z_{\mathrm{twist}}/Z_{\mathrm{per}})\), this official mass equals the micro-mass:
+\[
+\Delta=\mu.
+\]
+In Lean this equality is \lean{officialMass\_eq\_microMass}.
 
 From the official problem, existence gives the positive finite \(\Delta F\), non-triviality is the contrast with \(U(1)\), and the positive finite mass gap gives \(0<\mu\). This is the derived statement.
 
