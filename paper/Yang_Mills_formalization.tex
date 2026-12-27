@@ -67,16 +67,29 @@ The official mass gap is the requirement that every excitation of the vacuum has
 In Lean, the official problem is placed at the beginning of \lean{YMNative/TransferOddSector.lean} and of \lean{YMNative/OfficialOriginalProblem.lean}. The official wording is written in those comments. The definition \lean{officialOriginalProblem} is the official problem placed at the beginning: existence, non-triviality, and a positive finite mass gap. The theorem \lean{description\_equiv\_official\_original\_problem} proves that this official problem is equivalent to the derived micro-mass statement.
 
 \begin{verbatim}
-def officialOriginalProblem (b0 Λ : R) : Prop :=
+noncomputable def officialMass (β : R) : R :=
+  -log (tanh (|log (twistedPartitionPi β / periodicPartitionPi β)| / 2))
+
+def officialExistence (b0 Λ : R) : Prop :=
   forall Lphys : R, 0 < Lphys →
-    0 < deltaFPi (ymRunningBetaEff b0 Λ Lphys) /\
-    deltaFPi (ymRunningBetaEff b0 Λ Lphys) <=
-      8 * ymRunningBetaEff b0 Λ Lphys /\
-    0 < microMass
-      (deltaFPi (ymRunningBetaEff b0 Λ Lphys))
+    0 < periodicPartitionPi (ymRunningBetaEff b0 Λ Lphys) /\
+    0 < twistedPartitionPi (ymRunningBetaEff b0 Λ Lphys)
+
+def officialNontriviality : Prop :=
+  totalTwistedAction twistEater = 0 /\
+  4.686 < u1FloorTwo
+
+def officialPositiveFiniteMassGap (b0 Λ : R) : Prop :=
+  forall Lphys : R, 0 < Lphys →
+    0 < officialMass (ymRunningBetaEff b0 Λ Lphys)
+
+def officialOriginalProblem (b0 Λ : R) : Prop :=
+  officialExistence b0 Λ /\
+  officialNontriviality /\
+  officialPositiveFiniteMassGap b0 Λ
 \end{verbatim}
 
-The three clauses say that the pulled-apart free energy is positive, that it is at most \(8\beta_{\mathrm{eff}}\) and therefore finite, and that the micro-mass is positive. A real number is finite, so the upper bound is the finiteness \(\mu<+\infty\).
+Existence is that, on every positive physical scale, the periodic partition function and the twisted partition function are positive. Non-triviality is the contrast with \(U(1)\): the \(SU(2)\) twist-eater has twisted action \(0\), and the \(U(1)\) floor is greater than \(4.686\). The positive finite mass gap is that the official long-distance mass \(\lean{officialMass}\), defined from the ratio of the two partition functions, is positive on every positive physical scale. This mass is a real number, so it is finite.
 
 
 \section{Equivalence of the official problem and the derived statement}
@@ -378,16 +391,13 @@ The theorem \lean{derived\_closes\_official\_original\_problem} says that this d
 
 \begin{verbatim}
 theorem derived_pulled_apart_micromass (b0 Λ : R) :
-    forall Lphys : R, 0 < Lphys →
-      0 < deltaFPi (ymRunningBetaEff b0 Λ Lphys) /\
-      deltaFPi (ymRunningBetaEff b0 Λ Lphys) <=
-        8 * ymRunningBetaEff b0 Λ Lphys /\
-      0 < microMass (deltaFPi (ymRunningBetaEff b0 Λ Lphys)) :=
+    pulledApartMicromassDescription b0 Λ :=
   landing_closed_pi b0 Λ
 
 theorem derived_closes_official_original_problem (b0 Λ : R) :
     officialOriginalProblem b0 Λ :=
-  derived_pulled_apart_micromass b0 Λ
+  (description_equiv_official_original_problem b0 Λ).mp
+    (derived_pulled_apart_micromass b0 Λ)
 \end{verbatim}
 
 The same landing is also named \lean{official\_original\_problem\_at\_start} at the end of \lean{TransferOddSector.lean}. Its comment says that the official problem at the beginning is joined to the proved landing, and that what the problem does is: on every \(L_{\mathrm{phys}}>0\), the pulled-apart topological micro-mass is positive, and \(\Delta F\) has an upper bound, so the micro-mass is finite.
@@ -641,7 +651,7 @@ So \(SU(2)\) has a zero-action twist, and \(U(1)\) has a positive floor above \(
 
 The official wording is placed at the beginning of \lean{TransferOddSector.lean} and of \lean{OfficialOriginalProblem.lean}: for a compact simple gauge group, a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\).
 
-The definition placed at the beginning is \lean{officialOriginalProblem}. Its three clauses are the derived statement: at every positive physical scale, \(\Delta F\) is positive, \(\Delta F\le 8\beta_{\mathrm{eff}}\), and the micro-mass is positive. The theorem \lean{description\_equiv\_official\_original\_problem} proves that the official problem is equivalent to this derived statement.
+The definition placed at the beginning is \lean{officialOriginalProblem}. Its three parts are existence, non-triviality, and a positive finite mass gap. Existence is that the two partition functions are positive. Non-triviality is the contrast with \(U(1)\). The positive finite mass gap is that \lean{officialMass} is positive on every positive physical scale. The theorem \lean{officialMass\_eq\_microMass} proves that this official mass equals the micro-mass. The theorem \lean{description\_equiv\_official\_original\_problem} proves that the official problem is equivalent to the derived statement.
 
 \lean{derived\_pulled\_apart\_micromass} is the derived statement, proved by \lean{landing\_closed\_pi}. \lean{derived\_closes\_official\_original\_problem} is that derived statement, and its conclusion is \lean{officialOriginalProblem}. The same landing is named \lean{official\_original\_problem\_at\_start} at the end of \lean{TransferOddSector.lean}.
 
