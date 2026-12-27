@@ -2785,23 +2785,31 @@ Periodic Gibbs measure on the product configuration space. The link-configuratio
 lake build YMNative
 \end{verbatim}
 
-The build completed successfully. The four theorems
-\lean{landing\_closed\_pi},
-\lean{official\_original\_problem\_at\_start},
-\lean{derived\_pulled\_apart\_micromass}
+The build completed successfully. The five theorems
+\texttt{\footnotesize\seqsplit{landing\_closed\_pi}},
+\texttt{\footnotesize\seqsplit{official\_original\_problem\_at\_start}},
+\texttt{\footnotesize\seqsplit{derived\_pulled\_apart\_micromass}},
+\texttt{\footnotesize\seqsplit{derived\_closes\_official\_original\_problem}}
 and
-\lean{derived\_closes\_official\_original\_problem}
+\texttt{\footnotesize\seqsplit{description\_equiv\_official\_original\_problem}}
 depend only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 
 The audit file is \lean{checks/closed\_axiom\_audit.lean}:
-\begin{verbatim}
+\begin{quote}\ttfamily\footnotesize
 import YMNative
 
-#print axioms YMNative.TransferOddSector.landing_closed_pi
-#print axioms YMNative.TransferOddSector.official_original_problem_at_start
-#print axioms YMNative.OfficialOriginalProblem.derived_pulled_apart_micromass
-#print axioms YMNative.OfficialOriginalProblem.derived_closes_official_original_problem
-\end{verbatim}
+\medskip
+\noindent\seqsplit{\#print axioms YMNative.TransferOddSector.landing\_closed\_pi}
+
+\noindent\seqsplit{\#print axioms YMNative.TransferOddSector.official\_original\_problem\_at\_start}
+
+\noindent\seqsplit{\#print axioms YMNative.OfficialOriginalProblem.derived\_pulled\_apart\_micromass}
+
+\noindent\seqsplit{\#print axioms YMNative.OfficialOriginalProblem.derived\_closes\_official\_original\_problem}
+
+\medskip
+\noindent\seqsplit{\#print axioms YMNative.OfficialOriginalProblem.description\_equiv\_official\_original\_problem}
+\end{quote}
 
 \section{What is proved}
 
