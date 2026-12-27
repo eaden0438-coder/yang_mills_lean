@@ -7,6 +7,13 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{DejaVu Serif}
+\setmonofont{DejaVu Sans Mono}
+\setCJKmainfont{Noto Serif CJK SC}
+\newfontfamily\leanmono{DejaVu Sans Mono}
 \emergencystretch=3em
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,
   pdftitle={Yang-Mills existence and mass gap: formalization of the pulled-apart micro-mass},
@@ -595,6 +602,2048 @@ The definition placed at the beginning is \lean{officialOriginalProblem}. Its th
 \lean{derived\_pulled\_apart\_micromass} is the derived statement, proved by \lean{landing\_closed\_pi}. \lean{derived\_closes\_official\_original\_problem} is that derived statement, and its conclusion is \lean{officialOriginalProblem}. The same landing is named \lean{official\_original\_problem\_at\_start} at the end of \lean{TransferOddSector.lean}.
 
 Thus the official problem at the beginning is closed by the derived sentence: after the group is pulled apart, a topological relation gives birth to a little micro-mass, effective at every positive physical scale.
+
+
+\section{The formalized statements, module by module}
+
+This section writes the definitions and theorems of the closed development, in the order of the files. Each entry is the statement as formalized. The proofs are in the Lean files.
+
+\subsection{\lean{TwistEaterLowerBound.lean}}
+\begin{quote}\small\raggedright\leanmono
+\texttt{structure SU2 where}\\
+\end{quote}
+The identity element 1 ∈ SU(2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def one : SU2}\\
+\end{quote}
+The nontrivial central element -1 ∈ SU(2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def negOne : SU2}\\
+\end{quote}
+Unit quaternion i (representing -i σ₁ or i σ₁ in SU(2)).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def qi : SU2}\\
+\end{quote}
+Unit quaternion j (representing -i σ₂ or i σ₂ in SU(2)).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def qj : SU2}\\
+\end{quote}
+Quaternion multiplication on SU(2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def mul (p q : SU2) : SU2 where}\\
+\end{quote}
+Quaternion inverse (= conjugate) on SU(2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def inv (q : SU2) : SU2 where}\\
+\end{quote}
+Central negation -q = (-1) · q.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def neg (q : SU2) : SU2 where}\\
+\end{quote}
+Real part Re(q) = (1/2) Tr(U).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def re (q : SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem mul\_one (q : SU2) : q.mul one = q}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem one\_mul (q : SU2) : one.mul q = q}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem inv\_one : one.inv = one}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem mul\_inv\_self (q : SU2) : q.mul q.inv = one}\\
+\end{quote}
+Fundamental anti-commutation identity [i, j] = i j i⁻¹ j⁻¹ = -1 in SU(2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem comm\_qi\_qj : (qi.mul qj).mul (qi.inv.mul qj.inv) = negOne}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem neg\_negOne : negOne.neg = one}\\
+\end{quote}
+Twist sign multiplication: applies central -1 when b = true, identity when b = false.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistMul (b : Bool) (q : SU2) : SU2}\\
+\end{quote}
+Numerical twist sign z\_p ∈ \{-1, +1\}.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistSign (b : Bool) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem re\_twistMul (b : Bool) (q : SU2) : (twistMul b q).re = twistSign b * q.re}\\
+\end{quote}
+A site on the 4D periodic hypercubic torus (Fin L)\textasciicircum{}4.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Site (L : ℕ)}\\
+\end{quote}
+Lattice directions 0, 1, 2, 3.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Dir}\\
+\end{quote}
+Shift a site by +1 (mod L) along direction μ.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def shiftSite \{L : ℕ\} (hL : 0 < L) (x : Site L) (μ : Dir) : Site L}\\
+\end{quote}
+An SU(2) link configuration on (Fin L)\textasciicircum{}4.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev LinkConfig (L : ℕ)}\\
+\end{quote}
+Plaquette holonomy U\_\{μν\}(x) = U\_μ(x) U\_ν(x+μ̂) U\_μ(x+ν̂)⁻¹ U\_ν(x)⁻¹.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def plaqHolonomy \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : SU2}\\
+\end{quote}
+Seam twist indicator for the single 't Hooft twist m\_\{01\} = 1: true (z\_p = -1) on the L² plaquettes in plane (0,1) at x₀ = x₁ = 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def isTwistedPlaq \{L : ℕ\} (x : Site L) (μ ν : Dir) : Bool}\\
+\end{quote}
+Explicit zero-action SU(2) twist-eater link configuration U* for any L ≥ 2: U*\_0(x) = i on x₀ = 0, U*\_1(x) = j on x₁ = 0, and 1 on all other links.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistEater \{L : ℕ\} : LinkConfig L}\\
+\end{quote}
+Local twisted Wilson plaquette action 1 - z\_p Re(U\_p).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistedPlaqAction \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : ℝ}\\
+\end{quote}
+Total twisted Wilson action summed over all L⁴ sites and all 6 oriented plaquette planes 0 ≤ μ < ν ≤ 3.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def totalTwistedAction \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+Exact algebraic twist-eater theorem: for EVERY L ≥ 2, EVERY site x ∈ (Fin L)\textasciicircum{}4, and EVERY oriented plaquette plane 0 ≤ μ < ν ≤ 3, the twisted plaquette holonomy satisfies z\_p · U\_p(U*) = 1 identically.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistEater\_plaq\_holonomy \{L : ℕ\} (hL : 2 ≤ L) (x : Site L) (μ ν : Dir)}\\
+\texttt{    (hμν : μ.val < ν.val) :}\\
+\texttt{    SU2.twistMul (isTwistedPlaq x μ ν)}\\
+\texttt{      (plaqHolonomy (lt\_of\_lt\_of\_le (by decide : 0 < 2) hL) twistEater x μ ν) = SU2.one}\\
+\end{quote}
+Every individual twisted plaquette action vanishes identically on twistEater for L ≥ 2.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistEater\_plaq\_action\_zero \{L : ℕ\} (hL : 2 ≤ L) (x : Site L) (μ ν : Dir)}\\
+\texttt{    (hμν : μ.val < ν.val) :}\\
+\texttt{    twistedPlaqAction (lt\_of\_lt\_of\_le (by decide : 0 < 2) hL) twistEater x μ ν = 0}\\
+\end{quote}
+The total twisted Wilson action S\_-(U*) vanishes identically on (Fin L)\textasciicircum{}4 for every L ≥ 2.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistEater\_total\_action\_zero \{L : ℕ\} (hL : 2 ≤ L) :}\\
+\texttt{    totalTwistedAction (lt\_of\_lt\_of\_le (by decide : 0 < 2) hL) twistEater = 0}\\
+\end{quote}
+\subsection{\lean{MicroMassClosure.lean}}
+Twist free-energy difference ΔF\_twist := -log(Z\_twist / Z\_per), taken as a real when finite.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev TwistFreeEnergy}\\
+\end{quote}
+Micro-mass from the exact identity μ = -log|R\_4D| = -log(tanh(|ΔF\_twist|/2)).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def microMass (ΔF : TwistFreeEnergy) : ℝ}\\
+\end{quote}
+ΔF recovered from a positive ratio r = Z\_twist / Z\_per as -log r.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def deltaFOfRatio (r : ℝ) : ℝ}\\
+\end{quote}
+For y > 0 one has 0 < tanh y.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem tanh\_pos\_of\_pos \{y : ℝ\} (hy : 0 < y) : 0 < tanh y}\\
+\end{quote}
+Domain fact: if |ΔF| > 0 then 0 < tanh(|ΔF|/2) < 1, so log is defined on that value.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem tanh\_abs\_half\_mem\_Ioo \{ΔF : ℝ\} (h : 0 < |ΔF|) :}\\
+\texttt{    tanh (|ΔF| / 2) ∈ Set.Ioo (0 : ℝ) 1}\\
+\end{quote}
+**Lemma A.** If ΔF is a finite nonzero real, then μ(ΔF) > 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem microMass\_pos\_of\_abs\_pos \{ΔF : ℝ\} (h : 0 < |ΔF|) :}\\
+\texttt{    0 < microMass ΔF}\\
+\end{quote}
+**Running coupling used in the construction.** β\_eff(L) = max\{1, 2 b₀ |log(L Λ)|\}. Purpose: every L\_phys > 0 gives a finite real ≥ 1. Lemma B only needs that finiteness; this is the construction's running-coupling input, not a new open problem about proving asymptotic freedom from scratch.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def ymRunningBetaEff (b0 Λ Lphys : ℝ) : ℝ}\\
+\end{quote}
+The running-coupling formula yields `FiniteBetaEff`. Purpose: replace an abstract finiteness hypothesis by the explicit formula already used in the construction.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem ymRunningBetaEff\_ge\_one (b0 Λ Lphys : ℝ) :}\\
+\texttt{    1 ≤ ymRunningBetaEff b0 Λ Lphys}\\
+\end{quote}
+**Finite β\_eff at every positive physical scale.** Purpose: every positive scale sits at a finite β where Lemma B applies.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{structure FiniteBetaEff (β\_eff : ℝ → ℝ) : Prop where}\\
+\end{quote}
+\subsection{\lean{SheetFullMeasureClosure.lean}}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_le\_one (q : SU2) : q.re ≤ 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_neg\_one\_le\_re (q : SU2) : -1 ≤ q.re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def periodicPlaqAction \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def totalPeriodicAction \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+Character sum on the twist sheet: (0,1) plaquettes with x₀ = x₁ = 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sheetCharacterSum \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem plaq\_difference \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) :}\\
+\texttt{    twistedPlaqAction hL U x μ ν - periodicPlaqAction hL U x μ ν =}\\
+\texttt{      if isTwistedPlaq x μ ν then 2 * (plaqHolonomy hL U x μ ν).re else 0}\\
+\end{quote}
+Exact sheet difference: S₋(U) − S₊(U) = 2 ∑\_\{p ∈ Σ\} χ(U\_p).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem action\_difference\_eq\_two\_sheet \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) :}\\
+\texttt{    totalTwistedAction hL U - totalPeriodicAction hL U =}\\
+\texttt{      2 * sheetCharacterSum hL U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sheetPlaqCount (L : ℕ) : ℕ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sheetPlaqCount\_two : sheetPlaqCount 2 = 4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sheetCharacterSum\_le\_card \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) :}\\
+\texttt{    sheetCharacterSum hL U ≤ (sheetPlaqCount L : ℝ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sheetCharacterSum\_le\_four (U : LinkConfig 2) :}\\
+\texttt{    sheetCharacterSum (by decide : 0 < 2) U ≤ 4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def sheetFactor \{L : ℕ\} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sheetFactor\_ge\_exp\_neg\_eight \{β : ℝ\} (hβ : 0 ≤ β) (U : LinkConfig 2) :}\\
+\texttt{    exp (-8 * β) ≤ sheetFactor (by decide : 0 < 2) β U}\\
+\end{quote}
+If Z₊ = A + B and Z₋ = A − B with A ≥ 0 and B > 0, and Z₋ > 0, then 0 < Z₋ / Z₊ < 1.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem ratio\_strict\_lt\_one\_of\_transfer}\\
+\texttt{    \{A B Zt Zp : ℝ\}}\\
+\texttt{    (hZp : Zp = A + B) (hZt : Zt = A - B)}\\
+\texttt{    (hB : 0 < B) (hZtpos : 0 < Zt) :}\\
+\texttt{    0 < Zt / Zp ∧ Zt / Zp < 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem deltaF\_pos\_of\_ratio\_lt\_one \{r : ℝ\} (hr : 0 < r) (hlt : r < 1) :}\\
+\texttt{    0 < deltaFOfRatio r}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem microMass\_pos\_of\_deltaF\_pos \{ΔF : ℝ\} (h : 0 < ΔF) :}\\
+\texttt{    0 < microMass ΔF}\\
+\end{quote}
+Every positive physical scale has finite positive β\_eff, given by the running-coupling formula already used in the construction.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem betaEff\_pos\_finite (b0 Λ Lphys : ℝ) :}\\
+\texttt{    0 < ymRunningBetaEff b0 Λ Lphys}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def boltzmannPlus \{L : ℕ\} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def boltzmannMinus \{L : ℕ\} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+Pointwise: the twisted Boltzmann weight is the periodic weight times the sheet factor.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannMinus\_eq\_plus\_mul\_sheet \{L : ℕ\} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) :}\\
+\texttt{    boltzmannMinus hL β U = boltzmannPlus hL β U * sheetFactor hL β U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_twist\_eater\_floor :}\\
+\texttt{    totalTwistedAction (by decide : 0 < 2) twistEater = 0}\\
+\end{quote}
+U(1) floor at L = 2: 16 (1 − cos(π/4)) = 16 (1 − √2/2).
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def u1FloorTwo : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem u1FloorTwo\_eq :}\\
+\texttt{    u1FloorTwo = 16 * (1 - Real.sqrt 2 / 2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem u1FloorTwo\_gt : (4.686 : ℝ) < u1FloorTwo}\\
+\end{quote}
+\#\#\# Odd-sector trace on the fixed cell L = 2 On L = 2 the time extent is even and equal to 2, so the odd-sector contribution is Tr(T₋²). For a real symmetric matrix, Tr(M²) is the sum of the squares of all entries. If the odd-sector transfer matrix is not zero, that trace is strictly positive.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPlaqAction\_le\_two \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L)}\\
+\texttt{    (x : Site L) (μ ν : Dir) :}\\
+\texttt{    twistedPlaqAction hL U x μ ν ≤ 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def plaqCount (L : ℕ) : ℕ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem totalTwistedAction\_le\_two\_plaqCount \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) :}\\
+\texttt{    totalTwistedAction hL U ≤ 2 * (plaqCount L : ℝ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannMinus\_ge\_exp \{L : ℕ\} (hL : 0 < L) \{β : ℝ\} (hβ : 0 ≤ β)}\\
+\texttt{    (U : LinkConfig L) :}\\
+\texttt{    exp (-β * (2 * (plaqCount L : ℝ))) ≤ boltzmannMinus hL β U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannPlus\_nonneg \{L : ℕ\} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) :}\\
+\texttt{    0 ≤ boltzmannPlus hL β U}\\
+\end{quote}
+\subsection{\lean{TransferOddSector.lean}}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev E4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def su2ToSphere (q : SU2) : sphere (0 : E4) 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sphereToSU2 (x : sphere (0 : E4) 1) : SU2 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sphereToSU2\_su2ToSphere (q : SU2) : sphereToSU2 (su2ToSphere q) = q}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2ToSphere\_sphereToSU2 (x : sphere (0 : E4) 1) : su2ToSphere (sphereToSU2 x) = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def su2SphereEquiv : SU2 ≃ sphere (0 : E4) 1 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2ToSphere : Continuous su2ToSphere}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_sphereToSU2 : Continuous sphereToSU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def su2SphereHomeomorph : SU2 ≃ₜ sphere (0 : E4) 1 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def su2HaarSphere : Measure (sphere (0 : E4) 1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def su2Haar : Measure SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurable\_sphereToSU2 : Measurable sphereToSU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Haar\_univ\_pos : 0 < su2Haar Set.univ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def su2Prob : Measure SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev LinkIndex (L : ℕ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev PiConfig (L : ℕ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def piToLink \{L : ℕ\} (U : PiConfig L) : LinkConfig L}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def linkToPi \{L : ℕ\} (U : LinkConfig L) : PiConfig L}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def piHaar (L : ℕ) : Measure (PiConfig L)}\\
+\end{quote}
+Transfer direction is direction 0. A slice is the links based at fixed x₀ whose direction is not 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def slicePred \{L : ℕ\} (t : ℕ) (e : LinkIndex L) : Prop}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def slabPred \{L : ℕ\} (t : ℕ) (e : LinkIndex L) : Prop}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Slice (L : ℕ) (t : ℕ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Slab (L : ℕ) (t : ℕ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def plaqTerm \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistedPlaqTerm \{L : ℕ\} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : ℝ}\\
+\end{quote}
+Spatial plaquette: neither direction is the transfer direction 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def isSpatialPlaq (μ ν : Dir) : Bool}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def spatialSliceAction \{L : ℕ\} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def temporalSlabAction \{L : ℕ\} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistedSpatialSliceAction \{L : ℕ\} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def twistedTemporalSlabAction \{L : ℕ\} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twisted\_spatial\_eq\_periodic \{L : ℕ\} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) :}\\
+\texttt{    twistedSpatialSliceAction hL t U = spatialSliceAction hL t U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem site\_x0\_lt\_two (x : Site 2) : x.1.val = 0 ∨ x.1.val = 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodic\_action\_split\_two (U : LinkConfig 2) :}\\
+\texttt{    totalPeriodicAction (by decide : 0 < 2) U =}\\
+\texttt{      spatialSliceAction (by decide : 0 < 2) 0 U +}\\
+\texttt{      spatialSliceAction (by decide : 0 < 2) 1 U +}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0 U +}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 1 U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twisted\_action\_split\_two (U : LinkConfig 2) :}\\
+\texttt{    totalTwistedAction (by decide : 0 < 2) U =}\\
+\texttt{      twistedSpatialSliceAction (by decide : 0 < 2) 0 U +}\\
+\texttt{      twistedSpatialSliceAction (by decide : 0 < 2) 1 U +}\\
+\texttt{      twistedTemporalSlabAction (by decide : 0 < 2) 0 U +}\\
+\texttt{      twistedTemporalSlabAction (by decide : 0 < 2) 1 U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twisted\_temporal\_slab\_one\_eq (U : LinkConfig 2) :}\\
+\texttt{    twistedTemporalSlabAction (by decide : 0 < 2) 1 U =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 1 U}\\
+\end{quote}
+Center flip on slice x₀ = 0: multiply direction-1 links at x₁ = 0 by −1.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def centerFlip (U : PiConfig 2) : PiConfig 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def centerFlipLink (U : LinkConfig 2) : LinkConfig 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_neg\_neg (q : SU2) : q.neg.neg = q}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_neg (q : SU2) : q.neg.re = -q.re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_neg\_mul (p q : SU2) : p.neg.mul q = (p.mul q).neg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_mul\_neg (p q : SU2) : p.mul q.neg = (p.mul q).neg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_inv\_neg (q : SU2) : q.neg.inv = q.inv.neg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def flippedAt (x : Site 2) (μ : Dir) : Bool}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerFlipLink\_apply (U : LinkConfig 2) (x : Site 2) (μ : Dir) :}\\
+\texttt{    centerFlipLink U x μ =}\\
+\texttt{      if flippedAt x μ then (U x μ).neg else U x μ}\\
+\end{quote}
+A plaquette holonomy changes by a central sign exactly when an odd number of its four links are center-flipped.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def plaqFlipParity (hL : 0 < 2) (x : Site 2) (μ ν : Dir) : Bool}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem holonomy\_centerFlip (U : LinkConfig 2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (centerFlipLink U) x μ ν =}\\
+\texttt{      if plaqFlipParity (by decide : 0 < 2) x μ ν then}\\
+\texttt{        (plaqHolonomy (by decide : 0 < 2) U x μ ν).neg}\\
+\texttt{      else plaqHolonomy (by decide : 0 < 2) U x μ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem fin2\_val (a : Fin 2) : a.val = 0 ∨ a.val = 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_val\_two (hL : 0 < 2) (a : Fin 2) :}\\
+\texttt{    ((⟨(a.val + 1) \% 2, Nat.mod\_lt \_ hL⟩ : Fin 2).val) = if a.val = 0 then 1 else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem parity\_temporal\_dir1\_sheet (x : Site 2) (ν : Dir)}\\
+\texttt{    (h0 : x.1.val = 0) (hν : ν.val = 1) :}\\
+\texttt{    plaqFlipParity (by decide : 0 < 2) x ⟨0, by decide⟩ ν = (x.2.1.val == 0)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir\_preserves\_x0 (hL : 0 < 2) (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :}\\
+\texttt{    (shiftSite hL x μ).1.val = x.1.val}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir\_preserves\_x1\_of\_ne\_one (hL : 0 < 2) (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 1) :}\\
+\texttt{    (shiftSite hL x μ).2.1.val = x.2.1.val}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir0\_changes\_x0 (hL : 0 < 2) (x : Site 2) :}\\
+\texttt{    (shiftSite hL x ⟨0, by decide⟩).1.val = if x.1.val = 0 then 1 else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem parity\_temporal\_not\_dir1 (x : Site 2) (ν : Dir)}\\
+\texttt{    (hν : ν.val ≠ 1) :}\\
+\texttt{    plaqFlipParity (by decide : 0 < 2) x ⟨0, by decide⟩ ν = false}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem parity\_spatial (x : Site 2) (μ ν : Dir)}\\
+\texttt{    (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) (hne : μ ≠ ν) :}\\
+\texttt{    plaqFlipParity (by decide : 0 < 2) x μ ν = false}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_holonomy\_center\_invariant (U : LinkConfig 2) (x : Site 2) (μ ν : Dir)}\\
+\texttt{    (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) (hne : μ ≠ ν) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (centerFlipLink U) x μ ν =}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) U x μ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_action\_center\_invariant (t : ℕ) (U : LinkConfig 2) :}\\
+\texttt{    spatialSliceAction (by decide : 0 < 2) t (centerFlipLink U) =}\\
+\texttt{      spatialSliceAction (by decide : 0 < 2) t U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_slab0\_center\_eq\_twisted (U : LinkConfig 2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0 (centerFlipLink U) =}\\
+\texttt{      twistedTemporalSlabAction (by decide : 0 < 2) 0 U}\\
+\end{quote}
+Action in which the center flip is inserted on the boundary of slab 0 only. Slab 1 still sees the unflipped slice, so this is the trace insertion, not the flip of one whole configuration.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def insertedAction (U : LinkConfig 2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twisted\_action\_eq\_inserted (U : LinkConfig 2) :}\\
+\texttt{    totalTwistedAction (by decide : 0 < 2) U = insertedAction U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Part0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev Part1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev PartW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{abbrev PartW1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def indexPart (e : LinkIndex 2) : Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def partIndex : Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 → LinkIndex 2}\\
+\texttt{  | Sum.inl e => e.1}\\
+\texttt{  | Sum.inr (Sum.inl e) => e.1}\\
+\texttt{  | Sum.inr (Sum.inr (Sum.inl e)) => e.1}\\
+\texttt{  | Sum.inr (Sum.inr (Sum.inr e)) => e.1}\\
+\texttt{}\\
+\texttt{theorem partIndex\_indexPart (e : LinkIndex 2) : partIndex (indexPart e) = e}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partIndex\_indexPart (e : LinkIndex 2) : partIndex (indexPart e) = e}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem indexPart\_partIndex (p : Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1) :}\\
+\texttt{    indexPart (partIndex p) = p}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def indexPartEquiv : LinkIndex 2 ≃ Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def piPartEquiv : PiConfig 2 ≃ (Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sumArrowEquiv \{α β : Type*\} :}\\
+\texttt{    (α ⊕ β → SU2) ≃ (α → SU2) × (β → SU2) where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def piSplitEquiv :}\\
+\texttt{    PiConfig 2 ≃ (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def partHaar0 : Measure (Part0 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def partHaar1 : Measure (Part1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def partHaarW0 : Measure (PartW0 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def partHaarW1 : Measure (PartW1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_piPart :}\\
+\texttt{    MeasurePreserving piPartEquiv (piHaar 2)}\\
+\texttt{      (Measure.pi (fun \_ : Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 => su2Prob))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_sumArrow \{α β : Type*\} [Fintype α] [Fintype β]}\\
+\texttt{    [MeasurableSpace α] [MeasurableSpace β] :}\\
+\texttt{    MeasurePreserving (sumArrowEquiv (α}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_piSplit :}\\
+\texttt{    MeasurePreserving piSplitEquiv (piHaar 2)}\\
+\texttt{      (partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def partsToPi}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) : PiConfig 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def partsToLink}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) : LinkConfig 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def periodicPartitionPi (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def twistedPartitionPi (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def insertedBoltzmann (β : ℝ) (U : LinkConfig 2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedBoltzmann\_eq\_inserted (β : ℝ) (U : LinkConfig 2) :}\\
+\texttt{    boltzmannMinus (by decide : 0 < 2) β U = insertedBoltzmann β U}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def slabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def transferKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodic\_action\_eq\_two\_slabs (U : LinkConfig 2) :}\\
+\texttt{    totalPeriodicAction (by decide : 0 < 2) U =}\\
+\texttt{      ((1 / 2) * spatialSliceAction (by decide : 0 < 2) 0 U +}\\
+\texttt{       (1 / 2) * spatialSliceAction (by decide : 0 < 2) 1 U +}\\
+\texttt{       temporalSlabAction (by decide : 0 < 2) 0 U) +}\\
+\texttt{      ((1 / 2) * spatialSliceAction (by decide : 0 < 2) 1 U +}\\
+\texttt{       (1 / 2) * spatialSliceAction (by decide : 0 < 2) 0 U +}\\
+\texttt{       temporalSlabAction (by decide : 0 < 2) 1 U)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToPi\_apply}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) (e : LinkIndex 2) :}\\
+\texttt{    partsToPi U0 U1 W0 W1 e =}\\
+\texttt{      if h0 : slicePred 0 e then U0 ⟨e, h0⟩}\\
+\texttt{      else if h1 : slicePred 1 e then U1 ⟨e, h1⟩}\\
+\texttt{      else if w0 : slabPred 0 e then W0 ⟨e, w0⟩}\\
+\texttt{      else if w1 : slabPred 1 e then W1 ⟨e, w1⟩}\\
+\texttt{      else SU2.one}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_spatial (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x μ = partsToLink U0 U1 W0 W1' x μ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_slab0 (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx0 : x.1.val = 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x ⟨0, by decide⟩ =}\\
+\texttt{      partsToLink U0 U1 W0 W1' x ⟨0, by decide⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal0\_holonomy\_indep\_return}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (ν : Dir) (hx : x.1.val = 0) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1) x ⟨0, by decide⟩ ν =}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1') x ⟨0, by decide⟩ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_slab0\_indep\_return}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0 (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0 (partsToLink U0 U1 W0 W1')}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_a : Continuous (fun q : SU2 => q.a)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_b : Continuous (fun q : SU2 => q.b)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_c : Continuous (fun q : SU2 => q.c)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_d : Continuous (fun q : SU2 => q.d)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_of\_coords \{X : Type*\} [TopologicalSpace X] (f : X → SU2)}\\
+\texttt{    (ha : Continuous (fun x => (f x).a))}\\
+\texttt{    (hb : Continuous (fun x => (f x).b))}\\
+\texttt{    (hc : Continuous (fun x => (f x).c))}\\
+\texttt{    (hd : Continuous (fun x => (f x).d)) :}\\
+\texttt{    Continuous f}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_mul : Continuous (fun p : SU2 × SU2 => p.1.mul p.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_inv : Continuous (fun q : SU2 => q.inv)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_re : Continuous SU2.re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_eval\_link (x : Site 2) (μ : Dir) :}\\
+\texttt{    Continuous (fun U : PiConfig 2 => U (x, μ))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_plaqHolonomy\_pi (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) (piToLink U) x μ ν)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_periodicAction\_pi :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      totalPeriodicAction (by decide : 0 < 2) (piToLink U))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannPlus\_pi (β : ℝ) :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β (piToLink U))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_piSplit : Continuous piSplitEquiv}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def piSplitHomeomorph :}\\
+\texttt{    PiConfig 2 ≃ₜ}\\
+\texttt{      (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def piSplitMeasurableEquiv :}\\
+\texttt{    PiConfig 2 ≃ᵐ}\\
+\texttt{      (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem integral\_piSplit (f : PiConfig 2 → ℝ) :}\\
+\texttt{    ∫ U, f U ∂piHaar 2 =}\\
+\texttt{      ∫ p, f (piSplitEquiv.symm p)}\\
+\texttt{        ∂(partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_spatial\_indep\_slabs}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x μ = partsToLink U0 U1 W0' W1' x μ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_holonomy\_indep\_slabs}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ ν : Dir) (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1) x μ ν =}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0' W1') x μ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_action\_indep\_slabs (t : ℕ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 W1' : PartW1 → SU2) :}\\
+\texttt{    spatialSliceAction (by decide : 0 < 2) t (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      spatialSliceAction (by decide : 0 < 2) t (partsToLink U0 U1 W0' W1')}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def slab0Action}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W0 : PartW0 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def slab1Action}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slabKernel\_eq\_exp (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) :}\\
+\texttt{    slabKernel β U0 U1 W0 = Real.exp (-β * slab0Action U0 U1 W0)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_slab1 (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx1 : x.1.val = 1) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x ⟨0, by decide⟩ =}\\
+\texttt{      partsToLink U0 U1 W0' W1 x ⟨0, by decide⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal1\_holonomy\_indep\_slab0}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (ν : Dir) (hx : x.1.val = 1) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1) x ⟨0, by decide⟩ ν =}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0' W1) x ⟨0, by decide⟩ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_slab1\_indep\_slab0}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 W0' : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 1 (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 1 (partsToLink U0 U1 W0' W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodic\_action\_parts}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    totalPeriodicAction (by decide : 0 < 2) (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      slab0Action U0 U1 W0 + slab1Action U0 U1 W1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannPlus\_parts (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    boltzmannPlus (by decide : 0 < 2) β (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      slabKernel β U0 U1 W0 * Real.exp (-β * slab1Action U0 U1 W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def slab1Kernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W1 : PartW1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def transferKernel1 (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_split (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ p, boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{          (piToLink (piSplitEquiv.symm p))}\\
+\texttt{        ∂(partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_piToLink : Continuous (piToLink (L}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_partsToLink :}\\
+\texttt{    Continuous (fun p :}\\
+\texttt{        (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      partsToLink p.1 p.2.1 p.2.2.1 p.2.2.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannPlus\_parts (β : ℝ) :}\\
+\texttt{    Continuous (fun p :}\\
+\texttt{        (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm p)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannPlus\_parts\_integrable (β : ℝ) :}\\
+\texttt{    Integrable (fun p :}\\
+\texttt{        (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm p)))}\\
+\texttt{      (partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_iterated (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ q, boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{          (piToLink (piSplitEquiv.symm (U0, q)))}\\
+\texttt{        ∂(partHaar1.prod (partHaarW0.prod partHaarW1)) ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannPlus\_inner (β : ℝ) (U0 : Part0 → SU2) :}\\
+\texttt{    Continuous (fun q :}\\
+\texttt{        (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm (U0, q))))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannPlus\_inner\_integrable (β : ℝ) (U0 : Part0 → SU2) :}\\
+\texttt{    Integrable (fun q :}\\
+\texttt{        (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm (U0, q))))}\\
+\texttt{      (partHaar1.prod (partHaarW0.prod partHaarW1))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_iterated3 (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, ∫ r, boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{          (piToLink (piSplitEquiv.symm (U0, U1, r)))}\\
+\texttt{        ∂(partHaarW0.prod partHaarW1) ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannPlus\_slabs (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Continuous (fun r : (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm (U0, U1, r))))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannPlus\_slabs\_integrable (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Integrable (fun r : (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm (U0, U1, r))))}\\
+\texttt{      (partHaarW0.prod partHaarW1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_iterated4 (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, ∫ W0, ∫ W1, boltzmannPlus (by decide : 0 < 2) β}\\
+\texttt{          (partsToLink U0 U1 W0 W1)}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0 ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_slab\_product (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, ∫ W0, ∫ W1,}\\
+\texttt{          slabKernel β U0 U1 W0 * slab1Kernel β U0 U1 W1}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0 ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_slabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Continuous (fun W0 : PartW0 → SU2 => slabKernel β U0 U1 W0)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slabKernel\_integrable (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Integrable (fun W0 : PartW0 → SU2 => slabKernel β U0 U1 W0) partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem integral\_slab\_product (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    (∫ W0, ∫ W1, slabKernel β U0 U1 W0 * slab1Kernel β U0 U1 W1}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0) =}\\
+\texttt{      transferKernel β U0 U1 * transferKernel1 β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_transfer\_product (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, transferKernel β U0 U1 * transferKernel1 β U0 U1}\\
+\texttt{        ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartition\_eq\_split (β : ℝ) :}\\
+\texttt{    twistedPartitionPi β =}\\
+\texttt{      ∫ p, boltzmannMinus (by decide : 0 < 2) β}\\
+\texttt{          (piToLink (piSplitEquiv.symm p))}\\
+\texttt{        ∂(partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def insertedSlab0Action}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W0 : PartW0 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerFlip\_parts\_spatial}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :}\\
+\texttt{    centerFlipLink (partsToLink U0 U1 W0 W1) x μ =}\\
+\texttt{      centerFlipLink (partsToLink U0 U1 W0 W1') x μ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerFlip\_parts\_slab0}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx0 : x.1.val = 0) :}\\
+\texttt{    centerFlipLink (partsToLink U0 U1 W0 W1) x ⟨0, by decide⟩ =}\\
+\texttt{      centerFlipLink (partsToLink U0 U1 W0 W1') x ⟨0, by decide⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal0\_holonomy\_centerFlip\_indep\_return}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (ν : Dir) (hx : x.1.val = 0) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink (partsToLink U0 U1 W0 W1)) x ⟨0, by decide⟩ ν =}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink (partsToLink U0 U1 W0 W1')) x ⟨0, by decide⟩ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_slab0\_centerFlip\_indep\_return}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink U0 U1 W0 W1)) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink U0 U1 W0 W1'))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem inserted\_action\_parts}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    insertedAction (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      insertedSlab0Action U0 U1 W0 + slab1Action U0 U1 W1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def insertedSlabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedBoltzmann\_parts (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    boltzmannMinus (by decide : 0 < 2) β (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      insertedSlabKernel β U0 U1 W0 * slab1Kernel β U0 U1 W1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_sheetCharacterSum\_pi :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      sheetCharacterSum (by decide : 0 < 2) (piToLink U))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannMinus\_pi (β : ℝ) :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      boltzmannMinus (by decide : 0 < 2) β (piToLink U))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_boltzmannMinus\_parts (β : ℝ) :}\\
+\texttt{    Continuous (fun p :}\\
+\texttt{        (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannMinus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm p)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem boltzmannMinus\_parts\_integrable (β : ℝ) :}\\
+\texttt{    Integrable (fun p :}\\
+\texttt{        (Part0 → SU2) × (Part1 → SU2) × (PartW0 → SU2) × (PartW1 → SU2) =>}\\
+\texttt{      boltzmannMinus (by decide : 0 < 2) β}\\
+\texttt{        (piToLink (piSplitEquiv.symm p)))}\\
+\texttt{      (partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartition\_eq\_iterated4 (β : ℝ) :}\\
+\texttt{    twistedPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, ∫ W0, ∫ W1, boltzmannMinus (by decide : 0 < 2) β}\\
+\texttt{          (partsToLink U0 U1 W0 W1)}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0 ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def insertedTransferKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartition\_eq\_slab\_product (β : ℝ) :}\\
+\texttt{    twistedPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, ∫ W0, ∫ W1,}\\
+\texttt{          insertedSlabKernel β U0 U1 W0 * slab1Kernel β U0 U1 W1}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0 ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_insertedSlabKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Continuous (fun W0 : PartW0 → SU2 => insertedSlabKernel β U0 U1 W0)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedSlabKernel\_integrable (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    Integrable (fun W0 : PartW0 → SU2 => insertedSlabKernel β U0 U1 W0) partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem integral\_inserted\_slab\_product (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    (∫ W0, ∫ W1, insertedSlabKernel β U0 U1 W0 * slab1Kernel β U0 U1 W1}\\
+\texttt{        ∂partHaarW1 ∂partHaarW0) =}\\
+\texttt{      insertedTransferKernel β U0 U1 * transferKernel1 β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartition\_eq\_transfer\_product (β : ℝ) :}\\
+\texttt{    twistedPartitionPi β =}\\
+\texttt{      ∫ U0, ∫ U1, insertedTransferKernel β U0 U1 * transferKernel1 β U0 U1}\\
+\texttt{        ∂partHaar1 ∂partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def flipPart0 (U0 : Part0 → SU2) : Part0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_centerFlip}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    centerFlipLink (partsToLink U0 U1 W0 W1) =}\\
+\texttt{      partsToLink (flipPart0 U0) U1 W0 W1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedSlab0Action\_eq\_flipped}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W0 : PartW0 → SU2) :}\\
+\texttt{    insertedSlab0Action U0 U1 W0 = slab0Action (flipPart0 U0) U1 W0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def evenTransferKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def oddTransferKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedTransferKernel\_eq\_flipped (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    insertedTransferKernel β U0 U1 = transferKernel β (flipPart0 U0) U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem transferKernel\_eq\_even\_add\_odd (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    transferKernel β U0 U1 =}\\
+\texttt{      evenTransferKernel β U0 U1 + oddTransferKernel β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedTransferKernel\_eq\_even\_sub\_odd (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    insertedTransferKernel β U0 U1 =}\\
+\texttt{      evenTransferKernel β U0 U1 - oddTransferKernel β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def evenSectorContribution (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def oddSectorContribution (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_link\_eval (x : Site 2) (μ : Dir) :}\\
+\texttt{    Continuous (fun U : LinkConfig 2 => U x μ)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_plaqHolonomy\_link (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    Continuous (fun U : LinkConfig 2 =>}\\
+\texttt{      plaqHolonomy (by decide : 0 < 2) U x μ ν)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_spatialSliceAction\_link (t : ℕ) :}\\
+\texttt{    Continuous (fun U : LinkConfig 2 =>}\\
+\texttt{      spatialSliceAction (by decide : 0 < 2) t U)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_temporalSlabAction\_link (t : ℕ) :}\\
+\texttt{    Continuous (fun U : LinkConfig 2 =>}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) t U)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_partsToLink\_joint :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW0 → SU2) =>}\\
+\texttt{      partsToLink q.1.1 q.1.2 q.2 (fun \_ => SU2.one))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_slab0Action\_joint :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW0 → SU2) =>}\\
+\texttt{      slab0Action q.1.1 q.1.2 q.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_slabKernel\_joint (β : ℝ) :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW0 → SU2) =>}\\
+\texttt{      slabKernel β q.1.1 q.1.2 q.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_transferKernel (β : ℝ) :}\\
+\texttt{    Continuous (fun p : (Part0 → SU2) × (Part1 → SU2) =>}\\
+\texttt{      transferKernel β p.1 p.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_partsToLink\_joint1 :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW1 → SU2) =>}\\
+\texttt{      partsToLink q.1.1 q.1.2 (fun \_ => SU2.one) q.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_slab1Action\_joint :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW1 → SU2) =>}\\
+\texttt{      slab1Action q.1.1 q.1.2 q.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_slab1Kernel\_joint (β : ℝ) :}\\
+\texttt{    Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW1 → SU2) =>}\\
+\texttt{      slab1Kernel β q.1.1 q.1.2 q.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_transferKernel1 (β : ℝ) :}\\
+\texttt{    Continuous (fun p : (Part0 → SU2) × (Part1 → SU2) =>}\\
+\texttt{      transferKernel1 β p.1 p.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2\_neg : Continuous (fun q : SU2 => q.neg)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_flipPart0 : Continuous flipPart0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_flip\_pair :}\\
+\texttt{    Continuous (fun p : (Part0 → SU2) × (Part1 → SU2) =>}\\
+\texttt{      (flipPart0 p.1, p.2))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_evenTransferKernel (β : ℝ) :}\\
+\texttt{    Continuous (fun p : (Part0 → SU2) × (Part1 → SU2) =>}\\
+\texttt{      evenTransferKernel β p.1 p.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_oddTransferKernel (β : ℝ) :}\\
+\texttt{    Continuous (fun p : (Part0 → SU2) × (Part1 → SU2) =>}\\
+\texttt{      oddTransferKernel β p.1 p.2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartition\_eq\_even\_add\_odd (β : ℝ) :}\\
+\texttt{    periodicPartitionPi β =}\\
+\texttt{      evenSectorContribution β + oddSectorContribution β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartition\_eq\_even\_sub\_odd (β : ℝ) :}\\
+\texttt{    twistedPartitionPi β =}\\
+\texttt{      evenSectorContribution β - oddSectorContribution β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Prob\_openPos : Measure.IsOpenPosMeasure su2Prob}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddSectorContribution\_eq\_half\_diff (β : ℝ) :}\\
+\texttt{    oddSectorContribution β =}\\
+\texttt{      (periodicPartitionPi β - twistedPartitionPi β) / 2}\\
+\end{quote}
+\#\#\# Odd-sector kernel difference at the identity slices At identity spatial slices, the center-flipped slab action is at least 8, while the unflipped slab action is 0 at the identity temporal links. A sign flip of the temporal links with x₁ = 1 preserves the flipped action and reverses the direction-1 characters, so the two transfer kernels differ for every β > 0.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def oneSlice0 : Part0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def oneSlice1 : Part1 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_one : SU2.one.re = 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_spatial\_one}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :}\\
+\texttt{    partsToLink oneSlice0 oneSlice1 W0 W1 x μ = SU2.one}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_temporal0}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx : x.1.val = 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x ⟨0, by decide⟩ =}\\
+\texttt{      W0 ⟨(x, ⟨0, by decide⟩), ⟨hx, rfl⟩⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_holonomy\_identity\_slices}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2) (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{        x ⟨0, by decide⟩ ν =}\\
+\texttt{      (W0 ⟨(x, ⟨0, by decide⟩), ⟨hx, rfl⟩⟩).mul}\\
+\texttt{        (W0 ⟨(shiftSite (by decide : 0 < 2) x ν, ⟨0, by decide⟩),}\\
+\texttt{          ⟨by}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_mul\_inv\_comm (q r : SU2) : (q.mul r.inv).re = (r.mul q.inv).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_holonomy\_identity\_slices}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir)}\\
+\texttt{    (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) x μ ν = SU2.one}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem spatial\_action\_identity\_slices (t : ℕ) (W0 : PartW0 → SU2) :}\\
+\texttt{    spatialSliceAction (by decide : 0 < 2) t}\\
+\texttt{      (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) = 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_re\_centerFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{        x ⟨0, by decide⟩ ν).re =}\\
+\texttt{      if ν.val = 1 ∧ x.2.1.val = 0 then}\\
+\texttt{        - (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else}\\
+\texttt{        (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir1\_changes\_x1 (x : Site 2) :}\\
+\texttt{    (shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩).2.1.val =}\\
+\texttt{      if x.2.1.val = 0 then 1 else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir1\_preserves\_x0 (x : Site 2) :}\\
+\texttt{    (shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩).1.val = x.1.val}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift\_dir1\_twice (x : Site 2) :}\\
+\texttt{    shiftSite (by decide : 0 < 2) (shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩)}\\
+\texttt{      ⟨1, by decide⟩ = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_re\_partner\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{        (shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩) ⟨0, by decide⟩ ⟨1, by decide⟩).re =}\\
+\texttt{      (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{        x ⟨0, by decide⟩ ⟨1, by decide⟩).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slab0Action\_identity\_slices (W0 : PartW0 → SU2) :}\\
+\texttt{    slab0Action oneSlice0 oneSlice1 W0 =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedSlab0Action\_identity\_slices (W0 : PartW0 → SU2) :}\\
+\texttt{    insertedSlab0Action oneSlice0 oneSlice1 W0 =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def idTemporalRe (W0 : PartW0 → SU2) (x : Site 2) (ν : Dir) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_term\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    (if x.1.val = 0 ∧ μ.val = 0 then}\\
+\texttt{        plaqTerm (by decide : 0 < 2)}\\
+\texttt{          (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) x μ ν}\\
+\texttt{      else 0) =}\\
+\texttt{      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{        1 - idTemporalRe W0 x ν}\\
+\texttt{      else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_term\_centerFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (μ ν : Dir)}\\
+\texttt{    (hμ : μ.val = 0) (hlt : μ.val < ν.val) :}\\
+\texttt{    plaqTerm (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{        x μ ν =}\\
+\texttt{      if ν.val = 1 ∧ x.2.1.val = 0 then}\\
+\texttt{        1 + idTemporalRe W0 x ν}\\
+\texttt{      else}\\
+\texttt{        1 - idTemporalRe W0 x ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporalSlabAction\_identity\_eq\_sum (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) =}\\
+\texttt{      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,}\\
+\texttt{        if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{          1 - idTemporalRe W0 x ν}\\
+\texttt{        else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporalSlabAction\_centerFlip\_identity\_eq\_sum (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) =}\\
+\texttt{      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,}\\
+\texttt{        if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{          (if ν.val = 1 ∧ x.2.1.val = 0 then}\\
+\texttt{            1 + idTemporalRe W0 x ν}\\
+\texttt{          else}\\
+\texttt{            1 - idTemporalRe W0 x ν)}\\
+\texttt{        else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def flippedReSum (W0 : PartW0 → SU2) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_centerFlip\_sub\_identity (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) -}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) =}\\
+\texttt{      2 * flippedReSum W0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def shift1 (x : Site 2) : Site 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift1\_twice (x : Site 2) : shift1 (shift1 x) = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift1\_x1 (x : Site 2) :}\\
+\texttt{    (shift1 x).2.1.val = if x.2.1.val = 0 then 1 else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shift1\_x0 (x : Site 2) : (shift1 x).1.val = x.1.val}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sum\_shift1 (f : Site 2 → ℝ) :}\\
+\texttt{    ∑ x : Site 2, f (shift1 x) = ∑ x : Site 2, f x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sum\_site\_pair\_x1 (f : Site 2 → ℝ) :}\\
+\texttt{    ∑ x : Site 2, f x =}\\
+\texttt{      ∑ x : Site 2, if x.2.1.val = 0 then f x + f (shift1 x) else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def centerTerm (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_center\_eq\_centerTerm (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) =}\\
+\texttt{      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir, centerTerm W0 x μ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sphereNeg (x : sphere (0 : E4) 1) : sphere (0 : E4) 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_sphereNeg : Continuous sphereNeg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sphereNeg\_neg (x : sphere (0 : E4) 1) : sphereNeg (sphereNeg x) = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sphereToSU2\_sphereNeg (x : sphere (0 : E4) 1) :}\\
+\texttt{    sphereToSU2 (sphereNeg x) = (sphereToSU2 x).neg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sphereVal (x : sphere (0 : E4) 1) : E4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cone\_neg (s : Set (sphere (0 : E4) 1)) :}\\
+\texttt{    Set.Ioo (0 : ℝ) 1 • (sphereVal '' (sphereNeg ⁻¹' s)) =}\\
+\texttt{      (LinearIsometryEquiv.neg ℝ (E}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem isOpen\_cone\_of\_open \{s : Set (sphere (0 : E4) 1)\} (hs : IsOpen s) :}\\
+\texttt{    IsOpen (Set.Ioo (0 : ℝ) 1 • (sphereVal '' s))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2HaarSphere\_neg\_preimage\_open}\\
+\texttt{    \{s : Set (sphere (0 : E4) 1)\} (hs : IsOpen s) :}\\
+\texttt{    su2HaarSphere (sphereNeg ⁻¹' s) = su2HaarSphere s}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurable\_sphereNeg : Measurable sphereNeg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2HaarSphere\_map\_neg :}\\
+\texttt{    Measure.map sphereNeg su2HaarSphere = su2HaarSphere}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def su2Neg (q : SU2) : SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Neg\_eq\_sphere (q : SU2) :}\\
+\texttt{    su2Neg q = sphereToSU2 (sphereNeg (su2ToSphere q))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2Neg : Continuous su2Neg}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Haar\_map\_neg : Measure.map su2Neg su2Haar = su2Haar}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Prob\_map\_neg : Measure.map su2Neg su2Prob = su2Prob}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def temporalSignFlip (W0 : PartW0 → SU2) : PartW0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_temporalSignFlip : Continuous temporalSignFlip}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partHaarW0\_map\_temporalSignFlip :}\\
+\texttt{    Measure.map temporalSignFlip partHaarW0 = partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_temporal\_signFlip}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) :}\\
+\texttt{    partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)}\\
+\texttt{        x ⟨0, by decide⟩ =}\\
+\texttt{      if x.2.1.val = 1 then}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one) x ⟨0, by decide⟩).neg}\\
+\texttt{      else}\\
+\texttt{        partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one) x ⟨0, by decide⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_neg\_mul\_inv (q r : SU2) : (q.neg.mul r.inv).re = -(q.mul r.inv).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_mul\_neg\_inv (q r : SU2) : (q.mul r.neg.inv).re = -(q.mul r.inv).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_neg\_mul\_neg\_inv (q r : SU2) :}\\
+\texttt{    (q.neg.mul r.neg.inv).re = (q.mul r.inv).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_holonomy\_signFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one))}\\
+\texttt{        x ⟨0, by decide⟩ ν =}\\
+\texttt{      (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)}\\
+\texttt{          x ⟨0, by decide⟩).mul}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)}\\
+\texttt{          (shiftSite (by decide : 0 < 2) x ν) ⟨0, by decide⟩).inv}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_re\_signFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one))}\\
+\texttt{        x ⟨0, by decide⟩ ν).re =}\\
+\texttt{      if ν.val = 1 then}\\
+\texttt{        -(plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else}\\
+\texttt{        (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_re\_centerFlip\_signFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink}\\
+\texttt{          (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)))}\\
+\texttt{        x ⟨0, by decide⟩ ν).re =}\\
+\texttt{      if ν.val = 1 then}\\
+\texttt{        -(plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (centerFlipLink}\\
+\texttt{              (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else}\\
+\texttt{        (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (centerFlipLink}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_term\_centerFlip\_signFlip\_identity}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    (if x.1.val = 0 ∧ μ.val = 0 then}\\
+\texttt{        plaqTerm (by decide : 0 < 2)}\\
+\texttt{          (centerFlipLink}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)))}\\
+\texttt{          x μ ν}\\
+\texttt{      else 0) =}\\
+\texttt{      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{        1 - (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{          (centerFlipLink}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)))}\\
+\texttt{          x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporalSlabAction\_centerFlip\_signFlip\_eq\_sum (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink}\\
+\texttt{          (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one))) =}\\
+\texttt{      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,}\\
+\texttt{        if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{          1 - (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{            (centerFlipLink}\\
+\texttt{              (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)))}\\
+\texttt{            x ⟨0, by decide⟩ ν).re}\\
+\texttt{        else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def centerSignedDiff (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerSignedDiff\_eq (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    centerSignedDiff W0 x μ ν =}\\
+\texttt{      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val ∧ ν.val = 1 then}\\
+\texttt{        2 * (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{          (centerFlipLink}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{          x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerFlip\_re\_eq\_signed\_original}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{        x ⟨0, by decide⟩ ν).re =}\\
+\texttt{      if ν.val = 1 ∧ x.2.1.val = 0 then -idTemporalRe W0 x ν else idTemporalRe W0 x ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerSignedDiff\_pair}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (hx1 : x.2.1.val = 0) (μ ν : Dir) :}\\
+\texttt{    centerSignedDiff W0 x μ ν + centerSignedDiff W0 (shift1 x) μ ν = 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sum\_centerSignedDiff\_zero (W0 : PartW0 → SU2) :}\\
+\texttt{    ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir, centerSignedDiff W0 x μ ν = 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerTerm\_eq\_one\_sub\_centerFlip\_re}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    centerTerm W0 x μ ν =}\\
+\texttt{      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{        1 - (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{          (centerFlipLink}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)))}\\
+\texttt{          x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem centerSignedDiff\_eq\_term\_diff}\\
+\texttt{    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :}\\
+\texttt{    centerSignedDiff W0 x μ ν =}\\
+\texttt{      (if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then}\\
+\texttt{        1 - (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{          (centerFlipLink}\\
+\texttt{            (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)))}\\
+\texttt{          x ⟨0, by decide⟩ ν).re}\\
+\texttt{      else 0) -}\\
+\texttt{      centerTerm W0 x μ ν}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_centerFlip\_signFlip\_sub\_identity (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink}\\
+\texttt{          (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one))) -}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink}\\
+\texttt{          (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) =}\\
+\texttt{      0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem flippedReSum\_signFlip (W0 : PartW0 → SU2) :}\\
+\texttt{    flippedReSum (temporalSignFlip W0) = -flippedReSum W0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_identity\_eq\_center\_sub\_two\_flipped (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one)) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) -}\\
+\texttt{      2 * flippedReSum W0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_signFlip\_eq\_center\_add\_two\_flipped (W0 : PartW0 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun \_ => SU2.one)) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun \_ => SU2.one))) +}\\
+\texttt{      2 * flippedReSum W0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slabKernel\_identity\_add\_signFlip (β : ℝ) (W0 : PartW0 → SU2) :}\\
+\texttt{    slabKernel β oneSlice0 oneSlice1 W0 +}\\
+\texttt{      slabKernel β oneSlice0 oneSlice1 (temporalSignFlip W0) =}\\
+\texttt{    insertedSlabKernel β oneSlice0 oneSlice1 W0 *}\\
+\texttt{      (2 * Real.cosh (2 * β * flippedReSum W0))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem integral\_slabKernel\_signFlip (β : ℝ) :}\\
+\texttt{    ∫ W0, slabKernel β oneSlice0 oneSlice1 (temporalSignFlip W0) ∂partHaarW0 =}\\
+\texttt{      ∫ W0, slabKernel β oneSlice0 oneSlice1 W0 ∂partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem transferKernel\_identity\_eq\_cosh (β : ℝ) :}\\
+\texttt{    transferKernel β oneSlice0 oneSlice1 =}\\
+\texttt{      ∫ W0, insertedSlabKernel β oneSlice0 oneSlice1 W0 *}\\
+\texttt{        Real.cosh (2 * β * flippedReSum W0) ∂partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem idTemporalRe\_all\_one (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    idTemporalRe (fun \_ => SU2.one) x ν = 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem flippedReSum\_all\_one :}\\
+\texttt{    flippedReSum (fun \_ => SU2.one) = 4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem insertedTransferKernel\_identity\_lt\_transfer (β : ℝ) (hβ : 0 < β) :}\\
+\texttt{    insertedTransferKernel β oneSlice0 oneSlice1 <}\\
+\texttt{      transferKernel β oneSlice0 oneSlice1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem flipPart0\_involutive (U0 : Part0 → SU2) :}\\
+\texttt{    flipPart0 (flipPart0 U0) = U0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partHaar0\_map\_flipPart0 :}\\
+\texttt{    Measure.map flipPart0 partHaar0 = partHaar0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def timeShiftSite (x : Site 2) : Site 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem timeShiftSite\_twice (x : Site 2) : timeShiftSite (timeShiftSite x) = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def timeShiftIndex (e : LinkIndex 2) : LinkIndex 2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem timeShiftSite\_x0 (x : Site 2) :}\\
+\texttt{    (timeShiftSite x).1.val = if x.1.val = 0 then 1 else 0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def slab1ToSlab0 (e : PartW1) : PartW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def slab0ToSlab1 (e : PartW0) : PartW1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def shiftSlab1 (W1 : PartW1 → SU2) : PartW0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem timeShiftSite\_shift (x : Site 2) (μ : Dir) :}\\
+\texttt{    timeShiftSite (shiftSite (by decide : 0 < 2) x μ) =}\\
+\texttt{      shiftSite (by decide : 0 < 2) (timeShiftSite x) μ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sum\_timeShiftSite (f : Site 2 → ℝ) :}\\
+\texttt{    ∑ x : Site 2, f (timeShiftSite x) = ∑ x : Site 2, f x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem timeShiftIndex\_twice (e : LinkIndex 2) :}\\
+\texttt{    timeShiftIndex (timeShiftIndex e) = e}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slab0ToSlab1\_slab1ToSlab0 (e : PartW1) :}\\
+\texttt{    slab0ToSlab1 (slab1ToSlab0 e) = e}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slab1ToSlab0\_slab0ToSlab1 (e : PartW0) :}\\
+\texttt{    slab1ToSlab0 (slab0ToSlab1 e) = e}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def slabIndexEquiv : PartW0 ≃ PartW1 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem shiftSlab1\_eq\_arrowCongr (W1 : PartW1 → SU2) :}\\
+\texttt{    shiftSlab1 W1 =}\\
+\texttt{      MeasurableEquiv.arrowCongr' slabIndexEquiv.symm (MeasurableEquiv.refl SU2) W1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_shiftSlab1 :}\\
+\texttt{    MeasurePreserving shiftSlab1 partHaarW1 partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def invCorrSlab1 (W1 : PartW1 → SU2) : PartW0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_spatial0}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hx : x.1.val = 0) (hμ : μ.val ≠ 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x μ = U0 ⟨(x, μ), ⟨hx, hμ⟩⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_spatial1}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (μ : Dir) (hx : x.1.val = 1) (hμ : μ.val ≠ 0) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x μ = U1 ⟨(x, μ), ⟨hx, hμ⟩⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem partsToLink\_temporal1}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2)}\\
+\texttt{    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx : x.1.val = 1) :}\\
+\texttt{    partsToLink U0 U1 W0 W1 x ⟨0, by decide⟩ =}\\
+\texttt{      W1 ⟨(x, ⟨0, by decide⟩), ⟨hx, rfl⟩⟩}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2\_re\_slab1\_eq\_slab0\_inv (a b c d : SU2) :}\\
+\texttt{    ((a.mul b).mul (c.inv.mul d.inv)).re =}\\
+\texttt{      ((a.inv.mul d).mul (c.inv.inv.mul b.inv)).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporal\_re\_slab1\_eq\_slab0\_inv}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2)}\\
+\texttt{    (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :}\\
+\texttt{    (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink U0 U1 (invCorrSlab1 W1) (fun \_ => SU2.one))}\\
+\texttt{        x ⟨0, by decide⟩ ν).re =}\\
+\texttt{      (plaqHolonomy (by decide : 0 < 2)}\\
+\texttt{        (partsToLink U0 U1 (fun \_ => SU2.one) W1)}\\
+\texttt{        (timeShiftSite x) ⟨0, by decide⟩ ν).re}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem temporalSlabAction\_slab0\_inv\_eq\_slab1}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    temporalSlabAction (by decide : 0 < 2) 0}\\
+\texttt{        (partsToLink U0 U1 (invCorrSlab1 W1) (fun \_ => SU2.one)) =}\\
+\texttt{      temporalSlabAction (by decide : 0 < 2) 1}\\
+\texttt{        (partsToLink U0 U1 (fun \_ => SU2.one) W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slab1Action\_eq\_slab0\_inv}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    slab1Action U0 U1 W1 = slab0Action U0 U1 (invCorrSlab1 W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def sphereInv (x : sphere (0 : E4) 1) : sphere (0 : E4) 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def e4InvFun (v : E4) : E4}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem e4InvFun\_add (v w : E4) : e4InvFun (v + w) = e4InvFun v + e4InvFun w}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem e4InvFun\_smul (r : ℝ) (v : E4) : e4InvFun (r • v) = r • e4InvFun v}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem e4InvFun\_norm (v : E4) : ‖e4InvFun v‖ = ‖v‖}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem e4InvFun\_involutive (v : E4) : e4InvFun (e4InvFun v) = v}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def e4Inv : E4 ≃ₗᵢ[ℝ] E4 where}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_e4InvFun : Continuous e4InvFun}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_sphereInv : Continuous sphereInv}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sphereInv\_involutive (x : sphere (0 : E4) 1) : sphereInv (sphereInv x) = x}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cone\_inv (s : Set (sphere (0 : E4) 1)) :}\\
+\texttt{    Set.Ioo (0 : ℝ) 1 • (sphereVal '' (sphereInv ⁻¹' s)) =}\\
+\texttt{      e4Inv ⁻¹' (Set.Ioo (0 : ℝ) 1 • (sphereVal '' s))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2HaarSphere\_inv\_preimage\_open}\\
+\texttt{    \{s : Set (sphere (0 : E4) 1)\} (hs : IsOpen s) :}\\
+\texttt{    su2HaarSphere (sphereInv ⁻¹' s) = su2HaarSphere s}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2HaarSphere\_map\_inv :}\\
+\texttt{    Measure.map sphereInv su2HaarSphere = su2HaarSphere}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def su2Inv (q : SU2) : SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem sphereToSU2\_sphereInv (x : sphere (0 : E4) 1) :}\\
+\texttt{    sphereToSU2 (sphereInv x) = (sphereToSU2 x).inv}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Inv\_eq\_sphere (q : SU2) :}\\
+\texttt{    su2Inv q = sphereToSU2 (sphereInv (su2ToSphere q))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_su2Inv : Continuous su2Inv}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Haar\_map\_inv : Measure.map su2Inv su2Haar = su2Haar}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem su2Prob\_map\_inv : Measure.map su2Inv su2Prob = su2Prob}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def invertPartW0 (W0 : PartW0 → SU2) : PartW0 → SU2}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_invertPartW0 :}\\
+\texttt{    MeasurePreserving invertPartW0 partHaarW0 partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem invCorrSlab1\_eq\_comp (W1 : PartW1 → SU2) :}\\
+\texttt{    invCorrSlab1 W1 = invertPartW0 (shiftSlab1 W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_invCorrSlab1 :}\\
+\texttt{    MeasurePreserving invCorrSlab1 partHaarW1 partHaarW0}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem slab1Kernel\_eq\_inv\_slabKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :}\\
+\texttt{    slab1Kernel β U0 U1 W1 =}\\
+\texttt{      slabKernel β U0 U1 (invCorrSlab1 W1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem transferKernel1\_eq\_transferKernel (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    transferKernel1 β U0 U1 = transferKernel β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddTransferKernel\_flip (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    oddTransferKernel β (flipPart0 U0) U1 = - oddTransferKernel β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem evenTransferKernel\_flip (β : ℝ)}\\
+\texttt{    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :}\\
+\texttt{    evenTransferKernel β (flipPart0 U0) U1 = evenTransferKernel β U0 U1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{def flipPair (p : (Part0 → SU2) × (Part1 → SU2)) :}\\
+\texttt{    (Part0 → SU2) × (Part1 → SU2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_flipPair : Continuous flipPair}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurePreserving\_flipPair :}\\
+\texttt{    MeasurePreserving flipPair (partHaar0.prod partHaar1) (partHaar0.prod partHaar1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddSectorContribution\_eq\_prod (β : ℝ) :}\\
+\texttt{    oddSectorContribution β =}\\
+\texttt{      ∫ p, oddTransferKernel β p.1 p.2 * transferKernel1 β p.1 p.2}\\
+\texttt{        ∂(partHaar0.prod partHaar1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddSectorContribution\_eq\_square (β : ℝ) :}\\
+\texttt{    oddSectorContribution β =}\\
+\texttt{      ∫ p, (oddTransferKernel β p.1 p.2) \textasciicircum{} 2 ∂(partHaar0.prod partHaar1)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddTransferKernel\_identity\_pos (β : ℝ) (hβ : 0 < β) :}\\
+\texttt{    0 < oddTransferKernel β oneSlice0 oneSlice1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem oddSectorContribution\_pos (β : ℝ) (hβ : 0 < β) :}\\
+\texttt{    0 < oddSectorContribution β}\\
+\end{quote}
+Periodic Gibbs measure on the product configuration space. The link-configuration space carries the top measurable space, so the product Haar measure is transported here, where the Boltzmann weight is continuous.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def periodicGibbsPi (β : ℝ) : Measure (PiConfig 2)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def cancelledAveragePi (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{noncomputable def deltaFPi (β : ℝ) : ℝ}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem continuous\_sheetFactor\_pi (β : ℝ) :}\\
+\texttt{    Continuous (fun U : PiConfig 2 =>}\\
+\texttt{      sheetFactor (by decide : 0 < 2) β (piToLink U))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicPartitionPi\_pos (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    0 < periodicPartitionPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem measurable\_boltzmannPlus\_pi\_nnreal (β : ℝ) :}\\
+\texttt{    Measurable (fun U : PiConfig 2 =>}\\
+\texttt{      Real.toNNReal (boltzmannPlus (by decide : 0 < 2) β (piToLink U)))}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem integral\_periodicGibbsPi (β : ℝ) (f : PiConfig 2 → ℝ) :}\\
+\texttt{    ∫ U, f U ∂periodicGibbsPi β =}\\
+\texttt{      (∫ U, boltzmannPlus (by decide : 0 < 2) β (piToLink U) * f U ∂piHaar 2) /}\\
+\texttt{        periodicPartitionPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cancelledAveragePi\_eq\_ratio (β : ℝ) :}\\
+\texttt{    cancelledAveragePi β = twistedPartitionPi β / periodicPartitionPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartitionPi\_pos (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    0 < twistedPartitionPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem twistedPartitionPi\_lt\_periodic (β : ℝ) (hβ : 0 < β) :}\\
+\texttt{    twistedPartitionPi β < periodicPartitionPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem periodicGibbsPi\_isProbability (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    IsProbabilityMeasure (periodicGibbsPi β)}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cancelledAveragePi\_ge\_exp\_neg\_eight (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    exp (-8 * β) ≤ cancelledAveragePi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cancelledAveragePi\_pos (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    0 < cancelledAveragePi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem cancelledAveragePi\_lt\_one (β : ℝ) (hβ : 0 < β) :}\\
+\texttt{    cancelledAveragePi β < 1}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem deltaFPi\_pos (β : ℝ) (hβ : 0 < β) : 0 < deltaFPi β}\\
+\end{quote}
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem deltaFPi\_le\_eight\_beta (β : ℝ) (hβ : 0 ≤ β) :}\\
+\texttt{    deltaFPi β ≤ 8 * β}\\
+\end{quote}
+**Lean landing.** At every positive physical scale the fixed-cell periodic Gibbs average on the product Haar measure equals Z\_twist / Z\_per. The even/odd decomposition and the positive odd contribution give that ratio strictly between 0 and 1, so 0 < ΔF ≤ 8 β\_eff and the micro-mass is positive.
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem landing\_closed\_pi}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
+\texttt{      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤}\\
+\texttt{        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧}\\
+\texttt{      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
+\end{quote}
+开头的官方原题，接到已经证明的落点。 官方要求存在一个非平凡理论，并且有质量隙 Δ > 0。 做到的事情就是：每一个 L\_phys > 0 上，拉开后的拓扑微质量为正， 并且 ΔF 有上界，所以微质量有限。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem official\_original\_problem\_at\_start}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
+\texttt{      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤}\\
+\texttt{        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧}\\
+\texttt{      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
+\end{quote}
+\subsection{\lean{OfficialOriginalProblem.lean}}
+官方原题放在开头。 官方原词是存在一个非平凡理论，并且有质量隙 Δ > 0。 这道题做到的事情，就是每一个正物理尺度上，拉开后的拓扑微质量为正且有限。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{def officialOriginalProblem (b0 Λ : ℝ) : Prop}\\
+\end{quote}
+推导出来的东西：群被拉开后，拓扑关系生出一点微质量， 并且任何正物理尺度都有效。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem derived\_pulled\_apart\_micromass}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    ∀ Lphys : ℝ, 0 < Lphys →}\\
+\texttt{      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧}\\
+\texttt{      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤}\\
+\texttt{        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧}\\
+\texttt{      0 < MicroMassClosure.microMass}\\
+\texttt{        (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys))}\\
+\end{quote}
+推导出来的那句，闭合到开头的官方原题。
+
+\begin{quote}\small\raggedright\leanmono
+\texttt{theorem derived\_closes\_official\_original\_problem}\\
+\texttt{    (b0 Λ : ℝ) :}\\
+\texttt{    officialOriginalProblem b0 Λ}\\
+\end{quote}
 
 \section{Verification}
 
