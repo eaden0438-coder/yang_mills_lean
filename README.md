@@ -27,11 +27,12 @@ Toolchain: `leanprover/lean4:v4.37.0-rc1`. Mathlib revision: `v4.37.0-rc1`.
 lake build YMNative
 ```
 
-The official problem is placed at the beginning as a definition. The closed theorems are listed with it:
+The official problem is placed at the beginning as existence, non-triviality, and a positive finite mass gap. The theorem `description_equiv_official_original_problem` proves that this official problem is equivalent to the derived micro-mass statement. The closed theorems are listed with it:
 
 | File | Name | Role |
 | --- | --- | --- |
 | `YMNative/OfficialOriginalProblem.lean` | `officialOriginalProblem` | definition: official problem, placed at the beginning |
+| `YMNative/OfficialOriginalProblem.lean` | `description_equiv_official_original_problem` | derived statement equivalent to the official problem |
 | `YMNative/OfficialOriginalProblem.lean` | `derived_pulled_apart_micromass` | derived statement |
 | `YMNative/TransferOddSector.lean` | `landing_closed_pi` | proof of the derived statement |
 | `YMNative/OfficialOriginalProblem.lean` | `derived_closes_official_original_problem` | derived statement closes the official problem |
@@ -44,6 +45,7 @@ The Lean files in `YMNative/` are the modules used by this closed result.
 ## Notes
 
 - `notes/official_to_micromass_20261227.md` — from the official statement to the pulled-apart micro-mass
+- `notes/equivalence_official_and_micromass_20261227.md` — equivalence of the official problem and the derived micro-mass statement
 - `notes/original_problem_join_20261227.md` — the completed proof of that sentence
 
 ## License

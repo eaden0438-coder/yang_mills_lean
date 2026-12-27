@@ -4,3 +4,5 @@ import YMNative
 #print axioms YMNative.TransferOddSector.official_original_problem_at_start
 #print axioms YMNative.OfficialOriginalProblem.derived_pulled_apart_micromass
 #print axioms YMNative.OfficialOriginalProblem.derived_closes_official_original_problem
+
+#print axioms YMNative.OfficialOriginalProblem.description_equiv_official_original_problem

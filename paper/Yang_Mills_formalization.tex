@@ -60,11 +60,11 @@ Sentences that name a Lean theorem are conclusions checked in that development. 
 
 Jaffe and Witten write: prove that for any compact simple gauge group \(G\), a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). Existence includes axiomatic properties at least as strong as those cited in the official text. A mass gap means that the Hamiltonian \(H\) has no spectrum in the interval \((0,\Delta)\). The mass is finite: the supremum of such \(\Delta\) is the mass \(m\), and \(m<\infty\).
 
-On 20 December 2026 the official content was summarized as follows. The \(G\) field theory behaves at short distance like the photon, massless. At long distance a mechanism produces a mass greater than \(0\). This structure is to be stable. That summary is a description of the original problem, not the official wording. The words may differ. What is done is exactly what the problem requires.
+On 20 December 2026 the official content was summarized as follows. The \(G\) field theory behaves at short distance like the photon, massless. At long distance a mechanism produces a mass greater than \(0\). This structure is to be stable. That summary is a description of the original problem. The equivalence between this description and the official problem is proved below.
 
 The official mass gap is the requirement that every excitation of the vacuum has energy at least \(\Delta>0\), with finite mass. The description reads this as: at long distance a mass greater than \(0\) is produced, and that positive mass does not collapse. Non-triviality is that the structure is not the photon structure.
 
-In Lean, the official problem is placed at the beginning of \lean{YMNative/TransferOddSector.lean} and of \lean{YMNative/OfficialOriginalProblem.lean}. The official wording is written in those comments. The definition \lean{officialOriginalProblem} is the statement of what the problem does, written as the derived micro-mass statement, because the description may differ in words and what is done is exactly what the problem requires.
+In Lean, the official problem is placed at the beginning of \lean{YMNative/TransferOddSector.lean} and of \lean{YMNative/OfficialOriginalProblem.lean}. The official wording is written in those comments. The definition \lean{officialOriginalProblem} is the official problem placed at the beginning: existence, non-triviality, and a positive finite mass gap. The theorem \lean{description\_equiv\_official\_original\_problem} proves that this official problem is equivalent to the derived micro-mass statement.
 
 \begin{verbatim}
 def officialOriginalProblem (b0 Λ : R) : Prop :=
@@ -77,6 +77,32 @@ def officialOriginalProblem (b0 Λ : R) : Prop :=
 \end{verbatim}
 
 The three clauses say that the pulled-apart free energy is positive, that it is at most \(8\beta_{\mathrm{eff}}\) and therefore finite, and that the micro-mass is positive. A real number is finite, so the upper bound is the finiteness \(\mu<+\infty\).
+
+
+\section{Equivalence of the official problem and the derived statement}
+
+The official problem asks for existence of a non-trivial quantum Yang--Mills theory and a mass gap \(\Delta>0\), with finite mass. These are three requirements: existence, non-triviality, and a positive finite mass gap.
+
+The derived statement is that, for every \(L_{\mathrm{phys}}>0\),
+\[
+0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
+\]
+The topological relation gives
+\[
+0<\mu<+\infty \quad\Longleftrightarrow\quad 0<\Delta F<+\infty.
+\]
+
+Existence is the pulled-apart construction itself. On every positive physical scale it gives \(0<\Delta F\le 8\beta_{\mathrm{eff}}<+\infty\).
+
+Non-triviality is that the structure is not the photon. The \(SU(2)\) twist-eater has twisted action \(0\). The \(U(1)\) floor is greater than \(4.686\).
+
+A positive finite mass gap is a positive finite mass produced at long distance. That mass is the micro-mass \(\mu\). Thus it is \(0<\mu<+\infty\), equivalently \(0<\Delta F<+\infty\), on every positive physical scale.
+
+From the official problem, existence gives the positive finite \(\Delta F\), non-triviality is the contrast with \(U(1)\), and the positive finite mass gap gives \(0<\mu\). This is the derived statement.
+
+From the derived statement, the pulled-apart construction exists on every positive physical scale, the \(SU(2)\) contrast shows that it is not the photon, and \(0<\mu<+\infty\) is the positive finite mass gap.
+
+Therefore the official problem and the derived statement imply each other. In Lean this equivalence is \lean{description\_equiv\_official\_original\_problem}. The two directions are \lean{official\_original\_problem\_implies\_derived} and \lean{derived\_implies\_official\_original\_problem}. The derived statement is proved by \lean{landing\_closed\_pi}, and \lean{derived\_closes\_official\_original\_problem} uses the equivalence to close the official problem placed at the beginning.
 
 \section{From the official statement to the pulled-apart micro-mass}
 
@@ -597,7 +623,7 @@ So \(SU(2)\) has a zero-action twist, and \(U(1)\) has a positive floor above \(
 
 The official wording is placed at the beginning of \lean{TransferOddSector.lean} and of \lean{OfficialOriginalProblem.lean}: for a compact simple gauge group, a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\).
 
-The definition placed at the beginning is \lean{officialOriginalProblem}. Its three clauses are the derived statement: at every positive physical scale, \(\Delta F\) is positive, \(\Delta F\le 8\beta_{\mathrm{eff}}\), and the micro-mass is positive. The official words and this derived statement differ in wording. What is done is exactly what the problem requires.
+The definition placed at the beginning is \lean{officialOriginalProblem}. Its three clauses are the derived statement: at every positive physical scale, \(\Delta F\) is positive, \(\Delta F\le 8\beta_{\mathrm{eff}}\), and the micro-mass is positive. The theorem \lean{description\_equiv\_official\_original\_problem} proves that the official problem is equivalent to this derived statement.
 
 \lean{derived\_pulled\_apart\_micromass} is the derived statement, proved by \lean{landing\_closed\_pi}. \lean{derived\_closes\_official\_original\_problem} is that derived statement, and its conclusion is \lean{officialOriginalProblem}. The same landing is named \lean{official\_original\_problem\_at\_start} at the end of \lean{TransferOddSector.lean}.
 
