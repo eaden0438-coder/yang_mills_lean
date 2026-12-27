@@ -1,161 +1,11 @@
-/-
-  YMNative/TwistEaterLowerBound.lean
-  Rigorous algebraic and analytical lemmas for the 4D SU(2) twist-eater polynomial lower bound:
-
-  1. Structural separation between a zero-action neighborhood polynomial lower bound
-     Z(β) ≥ c₀ exp(-C) β^(-d/2) (as in 4D SU(2) around the twist-eater vacuum) and a
-     positive-minimum-action exponential upper bound Z(β) ≤ exp(-β S_min) (as in 4D U(1)),
-     including an explicit constructive threshold β₀ above which the polynomial bound strictly
-     dominates the exponential decay.
-  2. Exact algebraic SU(2) (unit quaternion) twist-eater construction on the 4D periodic torus
-     (Fin L)^4 for every L ≥ 2, proving that every plaquette holonomy satisfies
-     z_p · U_p(U*) = 1 and hence the total twisted Wilson action vanishes identically:
-     S_-(U*) = 0.
-  3. Bridge to BlockPushforwardInvariance.BlockingTower and the two-sided opposite-bound
-     architecture (OneSidedRatioObstruction), making the bulk-exponent cancellation p_m - p_p
-     and the uniform-in-L hypothesis completely explicit.
-
-  Lean 4 (v4.37.0-rc1) with Mathlib (v4.37.0-rc1).
-  No sorry, no grind, no native_decide, no custom axioms.
--/
-
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
-import YMNative.BlockPushforwardInvariance
 
 namespace YMNative
 namespace TwistEaterLowerBound
 
 open Finset
 
-/-! ### 1. Structural separation: polynomial lower bound vs. exponential upper bound -/
-
-section StructuralSeparation
-
-/-- If a partition function Z(β) admits a small-neighborhood lower bound
-    Z(β) ≥ μB(ε) · exp(-β C ε²) for every ε ∈ (0, 1] with neighborhood volume
-    μB(ε) ≥ c₀ ε^d, then setting ε = β^(-1/2) (for β ≥ 1) yields the strict
-    polynomial lower bound Z(β) ≥ c₀ exp(-C) · β^(-d/2). -/
-theorem neighborhood_poly_lower_bound
-    (Z μB : ℝ → ℝ) (c0 C : ℝ) (d : ℕ) (β : ℝ)
-    (hβ : 1 ≤ β)
-    (hvol : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → c0 * ε ^ d ≤ μB ε)
-    (hZ : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → μB ε * Real.exp (-β * (C * ε ^ 2)) ≤ Z β) :
-    c0 * Real.exp (-C) * β ^ (-(d : ℝ) / 2) ≤ Z β := by
-  have hβ_pos : 0 < β := lt_of_lt_of_le zero_lt_one hβ
-  have hsqrt_pos : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ_pos
-  have hsqrt_ge1 : 1 ≤ Real.sqrt β := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt hβ
-  set ε : ℝ := (Real.sqrt β)⁻¹
-  have hε_pos : 0 < ε := inv_pos.mpr hsqrt_pos
-  have hε_le1 : ε ≤ 1 := inv_le_one_of_one_le₀ hsqrt_ge1
-  have hε_sq : ε ^ 2 = β⁻¹ := by
-    dsimp [ε]
-    rw [inv_pow, Real.sq_sqrt (le_of_lt hβ_pos)]
-  have hexp_arg : -β * (C * ε ^ 2) = -C := by
-    rw [hε_sq]
-    field_simp [ne_of_gt hβ_pos]
-  have hpow : ε ^ d = β ^ (-(d : ℝ) / 2) := by
-    dsimp [ε]
-    rw [inv_pow, ← Real.rpow_natCast (Real.sqrt β) d, Real.sqrt_eq_rpow,
-      ← Real.rpow_mul (le_of_lt hβ_pos), ← Real.rpow_neg (le_of_lt hβ_pos)]
-    congr 1
-    ring
-  have h1 : c0 * ε ^ d * Real.exp (-β * (C * ε ^ 2)) ≤ μB ε * Real.exp (-β * (C * ε ^ 2)) :=
-    mul_le_mul_of_nonneg_right (hvol ε hε_pos hε_le1) (le_of_lt (Real.exp_pos _))
-  have h2 : c0 * ε ^ d * Real.exp (-β * (C * ε ^ 2)) ≤ Z β :=
-    le_trans h1 (hZ ε hε_pos hε_le1)
-  rw [hexp_arg, hpow] at h2
-  linarith [h2, show c0 * Real.exp (-C) * β ^ (-(d : ℝ) / 2) =
-    c0 * β ^ (-(d : ℝ) / 2) * Real.exp (-C) by ring]
-
-/-- Conversely, for any normalized finite ensemble whose action is uniformly bounded below by
-    Smin, the partition function decays at least exponentially as exp(-β Smin). -/
-theorem positive_gap_exp_upper_bound {ι : Type*} [Fintype ι]
-    (w S : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hW : ∑ i, w i = 1)
-    (β Smin : ℝ) (hβ : 0 ≤ β) (hS : ∀ i, Smin ≤ S i) :
-    ∑ i, w i * Real.exp (-β * S i) ≤ Real.exp (-β * Smin) := by
-  calc ∑ i, w i * Real.exp (-β * S i)
-      ≤ ∑ i, w i * Real.exp (-β * Smin) := by
-        refine Finset.sum_le_sum (fun i _ => ?_)
-        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (hw i)
-        have := mul_le_mul_of_nonneg_left (hS i) hβ
-        linarith
-    _ = (∑ i, w i) * Real.exp (-β * Smin) := by rw [← Finset.sum_mul]
-    _ = Real.exp (-β * Smin) := by rw [hW, one_mul]
-
-/-- Wilson action $S \ge 0$ + normalized weights $\Rightarrow$ $Z(\beta) \le 1$.
-    Purpose: the periodic-sector upper bound from the definition of a Wilson
-    partition function (nonnegative action, probability weights). This is not
-    a renamed hypothesis; it is discharged by the action bound $S \ge 0$. -/
-theorem wilson_partition_le_one {ι : Type*} [Fintype ι]
-    (w S : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hW : ∑ i, w i = 1)
-    (β : ℝ) (hβ : 0 ≤ β) (hS : ∀ i, 0 ≤ S i) :
-    ∑ i, w i * Real.exp (-β * S i) ≤ 1 := by
-  have h := positive_gap_exp_upper_bound w S hw hW β 0 hβ hS
-  simpa using h
-
-/-- Explicit constructive dominance: for any positive prefactor c0 > 0, constant C,
-    dimension d : ℕ, and positive action gap Smin > 0, there is an explicit threshold β0 ≥ 1
-    above which the polynomial lower bound strictly exceeds the exponential decay exp(-β Smin). -/
-theorem poly_dominates_exp (c0 C Smin : ℝ) (d : ℕ)
-    (hc0 : 0 < c0) (hSmin : 0 < Smin) :
-    ∃ β0 : ℝ, 1 ≤ β0 ∧ ∀ β : ℝ, β0 ≤ β →
-      Real.exp (-β * Smin) < c0 * Real.exp (-C) * β ^ (-(d : ℝ) / 2) := by
-  have hfac_pos : (0 : ℝ) < ((d + 1).factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_pos (d + 1)
-  have hcoef_pos : 0 < c0 * Real.exp (-C) * Smin ^ (d + 1) := by
-    positivity
-  refine ⟨max 1 (((d + 1).factorial : ℝ) / (c0 * Real.exp (-C) * Smin ^ (d + 1)) + 1),
-    le_max_left _ _, fun β hβ => ?_⟩
-  have hβ1 : 1 ≤ β := le_trans (le_max_left _ _) hβ
-  have hβ_pos : 0 < β := lt_of_lt_of_le zero_lt_one hβ1
-  have hβ_big : ((d + 1).factorial : ℝ) / (c0 * Real.exp (-C) * Smin ^ (d + 1)) < β := by
-    have h2 : ((d + 1).factorial : ℝ) / (c0 * Real.exp (-C) * Smin ^ (d + 1)) + 1 ≤ β :=
-      le_trans (le_max_right _ _) hβ
-    linarith
-  have hmul : ((d + 1).factorial : ℝ) < β * (c0 * Real.exp (-C) * Smin ^ (d + 1)) :=
-    (div_lt_iff₀ hcoef_pos).mp hβ_big
-  have hβd_pos : 0 < β ^ d := pow_pos hβ_pos d
-  have hpow_lt : β ^ d * ((d + 1).factorial : ℝ) <
-      c0 * Real.exp (-C) * (β * Smin) ^ (d + 1) := by
-    have h1 := mul_lt_mul_of_pos_left hmul hβd_pos
-    have hrhs : β ^ d * (β * (c0 * Real.exp (-C) * Smin ^ (d + 1))) =
-        c0 * Real.exp (-C) * (β * Smin) ^ (d + 1) := by
-      rw [mul_pow, pow_succ]
-      ring
-    linarith
-  have hdiv_lt : β ^ d <
-      c0 * Real.exp (-C) * ((β * Smin) ^ (d + 1) / ((d + 1).factorial : ℝ)) := by
-    have := (lt_div_iff₀ hfac_pos).mpr hpow_lt
-    linarith [this, show c0 * Real.exp (-C) * (β * Smin) ^ (d + 1) / ((d + 1).factorial : ℝ) =
-      c0 * Real.exp (-C) * ((β * Smin) ^ (d + 1) / ((d + 1).factorial : ℝ)) by ring]
-  have htaylor : (β * Smin) ^ (d + 1) / ((d + 1).factorial : ℝ) ≤ Real.exp (β * Smin) :=
-    Real.pow_div_factorial_le_exp (β * Smin) (by positivity) (d + 1)
-  have hβd_lt_exp : β ^ d < c0 * Real.exp (-C) * Real.exp (β * Smin) :=
-    lt_of_lt_of_le hdiv_lt (mul_le_mul_of_nonneg_left htaylor (by positivity))
-  have hrpow_le : β ^ ((d : ℝ) / 2) ≤ β ^ d := by
-    rw [← Real.rpow_natCast β d]
-    exact Real.rpow_le_rpow_of_exponent_le hβ1 (by linarith [Nat.cast_nonneg (α := ℝ) d])
-  have hrpow_lt : β ^ ((d : ℝ) / 2) < c0 * Real.exp (-C) * Real.exp (β * Smin) :=
-    lt_of_le_of_lt hrpow_le hβd_lt_exp
-  have hneg_rpow : β ^ (-(d : ℝ) / 2) = (β ^ ((d : ℝ) / 2))⁻¹ := by
-    rw [show -(d : ℝ) / 2 = -((d : ℝ) / 2) by ring, Real.rpow_neg (le_of_lt hβ_pos)]
-  have hneg_exp : Real.exp (-β * Smin) = (Real.exp (β * Smin))⁻¹ := by
-    rw [show -β * Smin = -(β * Smin) by ring, Real.exp_neg]
-  rw [hneg_rpow, hneg_exp]
-  have hpos1 : 0 < Real.exp (β * Smin) := Real.exp_pos _
-  have hpos2 : 0 < β ^ ((d : ℝ) / 2) := Real.rpow_pos_of_pos hβ_pos _
-  have hstep : (Real.exp (β * Smin))⁻¹ <
-      c0 * Real.exp (-C) * (β ^ ((d : ℝ) / 2))⁻¹ := by
-    rw [inv_eq_one_div, inv_eq_one_div, mul_one_div, div_lt_div_iff₀ hpos1 hpos2]
-    linarith
-  exact hstep
-
-end StructuralSeparation
-
-/-! ### 2. Exact algebraic SU(2) twist-eater zero-action theorem on (Fin L)^4 for all L ≥ 2 -/
 
 section AlgebraicTwistEater
 
@@ -181,9 +31,6 @@ def qi : SU2 := ⟨0, 1, 0, 0, by norm_num⟩
 
 /-- Unit quaternion j (representing -i σ₂ or i σ₂ in SU(2)). -/
 def qj : SU2 := ⟨0, 0, 1, 0, by norm_num⟩
-
-/-- Unit quaternion k = i j. -/
-def qk : SU2 := ⟨0, 0, 0, 1, by norm_num⟩
 
 /-- Quaternion multiplication on SU(2). -/
 def mul (p q : SU2) : SU2 where
@@ -383,62 +230,6 @@ theorem twistEater_total_action_zero {L : ℕ} (hL : 2 ≤ L) :
 
 end AlgebraicTwistEater
 
-/-! ### 3. Bridge to BlockingTower and two-sided opposite-bound cancellation -/
-
-section BlockingBridge
-
-open BlockPushforwardInvariance
-
-/-- If a blocking tower satisfies a polynomial lower bound c · β^(-p) at any coarse level k,
-    then by exact pushforward invariance (BlockingTower.iterate_ratio_invariant), the identical
-    polynomial lower bound holds at level 0 (and at every other level m). -/
-theorem blockingTower_poly_lower_bound
-    (T : BlockingTower) [∀ k, Fintype (T.Ω k)]
-    (Wp Wm : T.Ω 0 → ℝ) (k : ℕ) (c β p : ℝ)
-    (hcoarse : c * β ^ (-p) ≤
-      (∑ V, T.iterateWeight Wm k V) / (∑ V, T.iterateWeight Wp k V)) :
-    c * β ^ (-p) ≤ (∑ U, Wm U) / (∑ U, Wp U) := by
-  rwa [T.iterate_ratio_invariant Wp Wm k] at hcoarse
-
-/-- Real-valued opposite-bounds ratio lemma (mirroring OneSidedRatioObstruction):
-    a lower bound ZmB ≤ Zm combined with an upper bound 0 < Zp ≤ ZpB implies
-    ZmB / ZpB ≤ Zm / Zp. -/
-theorem ratio_lower_of_opposite_bounds_real
-    {Zp ZpB Zm ZmB : ℝ}
-    (hZp_pos : 0 < Zp) (hZp_le : Zp ≤ ZpB)
-    (hZmB_nonneg : 0 ≤ ZmB) (hZm_ge : ZmB ≤ Zm) :
-    ZmB / ZpB ≤ Zm / Zp := by
-  calc ZmB / ZpB
-      ≤ ZmB / Zp := div_le_div_of_nonneg_left hZmB_nonneg hZp_pos hZp_le
-    _ ≤ Zm / Zp := div_le_div_of_nonneg_right hZm_ge (le_of_lt hZp_pos)
-
-/-- Combining BlockingTower.iterate_ratio_invariant with two-sided polynomial bounds at coarse
-    level k (c_m β^(-p_m) ≤ Z_k(-) and 0 < Z_k(+) ≤ c_p β^(-p_p)): the bulk exponents
-    cancel to p_m - p_p, yielding (c_m / c_p) β^(-(p_m - p_p)) ≤ Z_0(-) / Z_0(+).
-    Achieving a uniform-in-L bound requires controlling both c_m / c_p and p_m - p_p
-    uniformly in the lattice size L. -/
-theorem blockingTower_poly_ratio_from_opposite_bounds
-    (T : BlockingTower) [∀ k, Fintype (T.Ω k)]
-    (Wp Wm : T.Ω 0 → ℝ) (k : ℕ)
-    (c_m c_p β p_m p_p : ℝ)
-    (hβ : 0 < β) (hcm : 0 ≤ c_m)
-    (hZp_pos : 0 < ∑ V, T.iterateWeight Wp k V)
-    (hZp_le : (∑ V, T.iterateWeight Wp k V) ≤ c_p * β ^ (-p_p))
-    (hZm_ge : c_m * β ^ (-p_m) ≤ ∑ V, T.iterateWeight Wm k V) :
-    (c_m / c_p) * β ^ (-(p_m - p_p)) ≤ (∑ U, Wm U) / (∑ U, Wp U) := by
-  have hratio : (c_m * β ^ (-p_m)) / (c_p * β ^ (-p_p)) ≤
-      (∑ V, T.iterateWeight Wm k V) / (∑ V, T.iterateWeight Wp k V) :=
-    ratio_lower_of_opposite_bounds_real hZp_pos hZp_le
-      (mul_nonneg hcm (le_of_lt (Real.rpow_pos_of_pos hβ _))) hZm_ge
-  have hsimp : (c_m * β ^ (-p_m)) / (c_p * β ^ (-p_p)) =
-      (c_m / c_p) * β ^ (-(p_m - p_p)) := by
-    rw [mul_div_mul_comm, ← Real.rpow_sub hβ]
-    congr 2
-    ring
-  rw [hsimp] at hratio
-  exact blockingTower_poly_lower_bound T Wp Wm k (c_m / c_p) β (p_m - p_p) hratio
-
-end BlockingBridge
 
 end TwistEaterLowerBound
 end YMNative

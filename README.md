@@ -39,7 +39,7 @@ The closed statements are:
 
 `lake build YMNative` completed successfully. These theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
-Earlier modules in `YMNative/` are retained development. Comments in those earlier modules describe the stage at which they were written. The closed result is the landing and the official-problem connection above.
+The Lean files in `YMNative/` are the modules used by this closed result.
 
 ## Notes
 

@@ -10,7 +10,6 @@
   描述用的词可以不同，做到的事情和这道题要求的一模一样。
 
   方向是从开头的官方原题，接到已经证明的落点 landing_closed_pi。
-  不把连续极限公理另立成落点的前提。
 -/
 
 import YMNative.SheetFullMeasureClosure
@@ -39,7 +38,6 @@ def su2ToSphere (q : SU2) : sphere (0 : E4) 1 :=
     have hnonneg : 0 ≤ ‖(WithLp.toLp 2 ![q.a, q.b, q.c, q.d] : E4)‖ := norm_nonneg _
     nlinarith⟩
 
-
 def sphereToSU2 (x : sphere (0 : E4) 1) : SU2 where
   a := x.1 0
   b := x.1 1
@@ -66,7 +64,6 @@ def su2SphereEquiv : SU2 ≃ sphere (0 : E4) 1 where
   left_inv := sphereToSU2_su2ToSphere
   right_inv := su2ToSphere_sphereToSU2
 
-
 instance : TopologicalSpace SU2 :=
   TopologicalSpace.induced su2ToSphere inferInstance
 
@@ -90,15 +87,11 @@ def su2SphereHomeomorph : SU2 ≃ₜ sphere (0 : E4) 1 where
   continuous_toFun := continuous_su2ToSphere
   continuous_invFun := continuous_sphereToSU2
 
-noncomputable def su2SphereMeasurableEquiv : SU2 ≃ᵐ sphere (0 : E4) 1 :=
-  su2SphereHomeomorph.toMeasurableEquiv
-
 noncomputable def su2HaarSphere : Measure (sphere (0 : E4) 1) :=
   volume.toSphere
 
 noncomputable def su2Haar : Measure SU2 :=
   Measure.map sphereToSU2 su2HaarSphere
-
 
 theorem measurable_sphereToSU2 : Measurable sphereToSU2 :=
   continuous_sphereToSU2.measurable
@@ -128,8 +121,6 @@ theorem su2Haar_univ_pos : 0 < su2Haar Set.univ := by
 noncomputable def su2Prob : Measure SU2 :=
   (su2Haar Set.univ)⁻¹ • su2Haar
 
-
-
 abbrev LinkIndex (L : ℕ) := Site L × Dir
 
 abbrev PiConfig (L : ℕ) := LinkIndex L → SU2
@@ -139,10 +130,6 @@ def piToLink {L : ℕ} (U : PiConfig L) : LinkConfig L :=
 
 def linkToPi {L : ℕ} (U : LinkConfig L) : PiConfig L :=
   fun e => U e.1 e.2
-
-theorem piToLink_linkToPi {L : ℕ} (U : LinkConfig L) : piToLink (linkToPi U) = U := rfl
-
-theorem linkToPi_piToLink {L : ℕ} (U : PiConfig L) : linkToPi (piToLink U) = U := rfl
 
 noncomputable def piHaar (L : ℕ) : Measure (PiConfig L) :=
   Measure.pi (fun _ : LinkIndex L => su2Prob)
@@ -156,10 +143,6 @@ instance su2Prob_prob : IsProbabilityMeasure su2Prob := by
   change (su2Haar Set.univ)⁻¹ * su2Haar Set.univ = 1
   exact ENNReal.inv_mul_cancel h0 htop
 
-noncomputable def linkHaar (L : ℕ) : Measure (LinkConfig L) :=
-  Measure.map piToLink (piHaar L)
-
-
 /-- Transfer direction is direction 0. A slice is the links based at fixed x₀
     whose direction is not 0. -/
 def slicePred {L : ℕ} (t : ℕ) (e : LinkIndex L) : Prop :=
@@ -171,27 +154,11 @@ def slabPred {L : ℕ} (t : ℕ) (e : LinkIndex L) : Prop :=
 abbrev Slice (L : ℕ) (t : ℕ) := {e : LinkIndex L // slicePred t e}
 abbrev Slab (L : ℕ) (t : ℕ) := {e : LinkIndex L // slabPred t e}
 
-abbrev SliceConfig (L : ℕ) (t : ℕ) := Slice L t → SU2
-abbrev SlabConfig (L : ℕ) (t : ℕ) := Slab L t → SU2
-
-
 instance {L : ℕ} (t : ℕ) : DecidablePred (slicePred (L := L) t) :=
   fun e => inferInstanceAs (Decidable (e.1.1.val = t ∧ e.2.val ≠ 0))
 
 instance {L : ℕ} (t : ℕ) : DecidablePred (slabPred (L := L) t) :=
   fun e => inferInstanceAs (Decidable (e.1.1.val = t ∧ e.2.val = 0))
-
-/-- Assemble a configuration from two slices and two slabs, for L = 2. -/
-noncomputable def assembleTwo
-    (U0 : SliceConfig 2 0) (U1 : SliceConfig 2 1)
-    (W0 : SlabConfig 2 0) (W1 : SlabConfig 2 1) : PiConfig 2 :=
-  fun e =>
-    if h0 : slicePred 0 e then U0 ⟨e, h0⟩
-    else if h1 : slicePred 1 e then U1 ⟨e, h1⟩
-    else if w0 : slabPred 0 e then W0 ⟨e, w0⟩
-    else if w1 : slabPred 1 e then W1 ⟨e, w1⟩
-    else SU2.one
-
 
 def plaqTerm {L : ℕ} (hL : 0 < L) (U : LinkConfig L) (x : Site L) (μ ν : Dir) : ℝ :=
   if μ.val < ν.val then periodicPlaqAction hL U x μ ν else 0
@@ -219,7 +186,6 @@ def twistedTemporalSlabAction {L : ℕ} (hL : 0 < L) (t : ℕ) (U : LinkConfig L
   ∑ x : Site L, ∑ μ : Dir, ∑ ν : Dir,
     if x.1.val = t ∧ μ.val = 0 then twistedPlaqTerm hL U x μ ν else 0
 
-
 theorem twisted_spatial_eq_periodic {L : ℕ} (hL : 0 < L) (t : ℕ) (U : LinkConfig L) :
     twistedSpatialSliceAction hL t U = spatialSliceAction hL t U := by
   unfold twistedSpatialSliceAction spatialSliceAction twistedPlaqTerm plaqTerm
@@ -244,25 +210,6 @@ theorem twisted_spatial_eq_periodic {L : ℕ} (hL : 0 < L) (t : ℕ) (U : LinkCo
     · have hlt : ¬ μ < ν := hμν
       simp [hlt]
   · simp [hs]
-
-theorem temporal_twist_only_on_sheet {L : ℕ} (hL : 0 < L) (U : LinkConfig L)
-    (x : Site L) (μ ν : Dir) :
-    twistedPlaqTerm hL U x μ ν - plaqTerm hL U x μ ν =
-      if μ.val < ν.val ∧ isTwistedPlaq x μ ν = true then
-        2 * (plaqHolonomy hL U x μ ν).re else 0 := by
-  unfold twistedPlaqTerm plaqTerm
-  by_cases hμν : μ.val < ν.val
-  · simp [hμν]
-    have hd := plaq_difference hL U x μ ν
-    by_cases ht : isTwistedPlaq x μ ν = true
-    · simp [ht] at hd ⊢
-      linarith
-    · have ht' : isTwistedPlaq x μ ν = false := by
-        cases h : isTwistedPlaq x μ ν <;> simp_all
-      simp [ht'] at hd ⊢
-      linarith
-  · simp [hμν]
-
 
 theorem site_x0_lt_two (x : Site 2) : x.1.val = 0 ∨ x.1.val = 1 := by
   have := x.1.isLt
@@ -326,7 +273,6 @@ theorem periodic_action_split_two (U : LinkConfig 2) :
   · have hlt : ¬ μ < ν := hμν
     simp [plaqTerm, hlt]
 
-
 theorem twisted_action_split_two (U : LinkConfig 2) :
     totalTwistedAction (by decide : 0 < 2) U =
       twistedSpatialSliceAction (by decide : 0 < 2) 0 U +
@@ -389,7 +335,6 @@ theorem twisted_action_split_two (U : LinkConfig 2) :
   · have hlt : ¬ μ < ν := hμν
     simp [twistedPlaqTerm, hlt]
 
-
 theorem twisted_temporal_slab_one_eq (U : LinkConfig 2) :
     twistedTemporalSlabAction (by decide : 0 < 2) 1 U =
       temporalSlabAction (by decide : 0 < 2) 1 U := by
@@ -416,20 +361,13 @@ theorem twisted_temporal_slab_one_eq (U : LinkConfig 2) :
       exact hs ⟨h.1, congrArg Fin.val h.2⟩
     simp [hs']
 
-
 /-- Center flip on slice x₀ = 0: multiply direction-1 links at x₁ = 0 by −1. -/
 def centerFlip (U : PiConfig 2) : PiConfig 2 :=
   fun e =>
     if e.1.1.val = 0 ∧ e.2.val = 1 ∧ e.1.2.1.val = 0 then (U e).neg else U e
 
-theorem centerFlip_involutive (U : PiConfig 2) : centerFlip (centerFlip U) = U := by
-  funext e
-  unfold centerFlip
-  split_ifs <;> simp [SU2.neg]
-
 def centerFlipLink (U : LinkConfig 2) : LinkConfig 2 :=
   piToLink (centerFlip (linkToPi U))
-
 
 theorem su2_neg_neg (q : SU2) : q.neg.neg = q := by
   ext <;> simp [SU2.neg]
@@ -446,7 +384,6 @@ theorem su2_mul_neg (p q : SU2) : p.mul q.neg = (p.mul q).neg := by
 theorem su2_inv_neg (q : SU2) : q.neg.inv = q.inv.neg := by
   ext <;> simp [SU2.neg, SU2.inv]
 
-
 def flippedAt (x : Site 2) (μ : Dir) : Bool :=
   x.1.val == 0 && μ.val == 1 && x.2.1.val == 0
 
@@ -456,7 +393,6 @@ theorem centerFlipLink_apply (U : LinkConfig 2) (x : Site 2) (μ : Dir) :
   unfold centerFlipLink piToLink centerFlip linkToPi flippedAt
   simp
   split_ifs <;> simp_all
-
 
 /-- A plaquette holonomy changes by a central sign exactly when an odd number
     of its four links are center-flipped. -/
@@ -478,7 +414,6 @@ theorem holonomy_centerFlip (U : LinkConfig 2) (x : Site 2) (μ ν : Dir) :
   cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;>
     simp [h1, h2, h3, h4, su2_neg_mul, su2_mul_neg, su2_inv_neg, su2_neg_neg]
 
-
 theorem fin2_val (a : Fin 2) : a.val = 0 ∨ a.val = 1 := by
   have := a.isLt
   omega
@@ -487,14 +422,6 @@ theorem shift_val_two (hL : 0 < 2) (a : Fin 2) :
     ((⟨(a.val + 1) % 2, Nat.mod_lt _ hL⟩ : Fin 2).val) = if a.val = 0 then 1 else 0 := by
   rcases fin2_val a with h | h <;> simp [h]
 
-theorem parity_spatial_no_dir1 (x : Site 2) (μ ν : Dir)
-    (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) (hμ1 : μ.val ≠ 1) (hν1 : ν.val ≠ 1) :
-    plaqFlipParity (by decide : 0 < 2) x μ ν = false := by
-  unfold plaqFlipParity flippedAt
-  have bμ : (μ.val == 1) = false := by simp [hμ1]
-  have bν : (ν.val == 1) = false := by simp [hν1]
-  simp [bμ, bν]
-
 theorem parity_temporal_dir1_sheet (x : Site 2) (ν : Dir)
     (h0 : x.1.val = 0) (hν : ν.val = 1) :
     plaqFlipParity (by decide : 0 < 2) x ⟨0, by decide⟩ ν = (x.2.1.val == 0) := by
@@ -502,7 +429,6 @@ theorem parity_temporal_dir1_sheet (x : Site 2) (ν : Dir)
   have hν1 : ν.val ≠ 0 := by omega
   simp [h0, hν, hν1]
   -- direction 0 link is not direction 1
-
 
 theorem shift_dir_preserves_x0 (hL : 0 < 2) (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :
     (shiftSite hL x μ).1.val = x.1.val := by
@@ -528,7 +454,6 @@ theorem parity_temporal_not_dir1 (x : Site 2) (ν : Dir)
   have h0 : ((⟨0, by decide⟩ : Dir).val == 1) = false := by decide
   have hνb : (ν.val == 1) = false := by simp [hν]
   simp [h0, hνb]
-
 
 theorem parity_spatial (x : Site 2) (μ ν : Dir)
     (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) (hne : μ ≠ ν) :
@@ -566,7 +491,6 @@ theorem parity_spatial (x : Site 2) (μ ν : Dir)
     · have bμ : (μ.val == 1) = false := by simp [hμ1]
       have bν : (ν.val == 1) = false := by simp [hν1]
       simp [bμ, bν]
-
 
 theorem spatial_holonomy_center_invariant (U : LinkConfig 2) (x : Site 2) (μ ν : Dir)
     (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) (hne : μ ≠ ν) :
@@ -606,26 +530,6 @@ theorem spatial_action_center_invariant (t : ℕ) (U : LinkConfig 2) :
     · have hlt : ¬ μ < ν := hμν
       simp [plaqTerm, hlt]
   · simp [hs]
-
-
-theorem parity_temporal_dir1_return (x : Site 2) (ν : Dir)
-    (h0 : x.1.val = 1) (hν : ν.val = 1) :
-    plaqFlipParity (by decide : 0 < 2) x ⟨0, by decide⟩ ν = (x.2.1.val == 0) := by
-  unfold plaqFlipParity flippedAt shiftSite
-  have hshift : (shiftSite (by decide : 0 < 2) x ⟨0, by decide⟩).1.val = 0 := by
-    have hs := shift_dir0_changes_x0 (by decide : 0 < 2) x
-    simpa [h0] using hs
-  have hx1ν : (shiftSite (by decide : 0 < 2) x ν).2.1.val =
-      if x.2.1.val = 0 then 1 else 0 := by
-    unfold shiftSite
-    have : ν = ⟨1, by decide⟩ := Fin.ext hν
-    simp [this]
-    simpa using shift_val_two (by decide : 0 < 2) x.2.1
-  have hx1_0 : (shiftSite (by decide : 0 < 2) x ⟨0, by decide⟩).2.1.val = x.2.1.val :=
-    shift_dir_preserves_x1_of_ne_one (by decide : 0 < 2) x ⟨0, by decide⟩ (by decide)
-  rcases fin2_val x.2.1 with hx1 | hx1 <;>
-    simp [h0, hν, hshift, hx1ν, hx1_0, hx1]
-
 
 theorem temporal_slab0_center_eq_twisted (U : LinkConfig 2) :
     temporalSlabAction (by decide : 0 < 2) 0 (centerFlipLink U) =
@@ -675,7 +579,6 @@ theorem temporal_slab0_center_eq_twisted (U : LinkConfig 2) :
       exact hs ⟨congrArg Fin.val h.1, congrArg Fin.val h.2⟩
     simp [hs']
 
-
 /-- Action in which the center flip is inserted on the boundary of slab 0 only.
     Slab 1 still sees the unflipped slice, so this is the trace insertion,
     not the flip of one whole configuration. -/
@@ -691,7 +594,6 @@ theorem twisted_action_eq_inserted (U : LinkConfig 2) :
   unfold insertedAction
   rw [twisted_spatial_eq_periodic, twisted_spatial_eq_periodic,
       temporal_slab0_center_eq_twisted, twisted_temporal_slab_one_eq]
-
 
 abbrev Part0 := Slice 2 0
 abbrev Part1 := Slice 2 1
@@ -719,7 +621,6 @@ def partIndex : Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 → LinkIndex 2
   | Sum.inr (Sum.inl e) => e.1
   | Sum.inr (Sum.inr (Sum.inl e)) => e.1
   | Sum.inr (Sum.inr (Sum.inr e)) => e.1
-
 
 theorem partIndex_indexPart (e : LinkIndex 2) : partIndex (indexPart e) = e := by
   unfold indexPart partIndex
@@ -761,7 +662,6 @@ def indexPartEquiv : LinkIndex 2 ≃ Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 where
   left_inv := partIndex_indexPart
   right_inv := indexPart_partIndex
 
-
 def piPartEquiv : PiConfig 2 ≃ (Part0 ⊕ Part1 ⊕ PartW0 ⊕ PartW1 → SU2) :=
   Equiv.arrowCongr indexPartEquiv (Equiv.refl SU2)
 
@@ -784,7 +684,6 @@ def piSplitEquiv :
         sumArrowEquiv.trans <|
           (Equiv.refl _).prodCongr sumArrowEquiv
 
-
 noncomputable def partHaar0 : Measure (Part0 → SU2) := Measure.pi (fun _ => su2Prob)
 noncomputable def partHaar1 : Measure (Part1 → SU2) := Measure.pi (fun _ => su2Prob)
 noncomputable def partHaarW0 : Measure (PartW0 → SU2) := Measure.pi (fun _ => su2Prob)
@@ -802,7 +701,6 @@ theorem measurePreserving_piPart :
   rw [hfun]
   exact measurePreserving_piCongrLeft (fun _ => su2Prob) indexPartEquiv
 
-
 theorem measurePreserving_sumArrow {α β : Type*} [Fintype α] [Fintype β]
     [MeasurableSpace α] [MeasurableSpace β] :
     MeasurePreserving (sumArrowEquiv (α := α) (β := β))
@@ -814,7 +712,6 @@ theorem measurePreserving_sumArrow {α β : Type*} [Fintype α] [Fintype β]
     rfl
   rw [hfun]
   exact measurePreserving_sumPiEquivProdPi (fun _ : α ⊕ β => su2Prob)
-
 
 instance : IsProbabilityMeasure partHaar0 := by unfold partHaar0; infer_instance
 instance : IsProbabilityMeasure partHaar1 := by unfold partHaar1; infer_instance
@@ -842,7 +739,6 @@ theorem measurePreserving_piSplit :
   funext U
   rfl
 
-
 def partsToPi
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) : PiConfig 2 :=
@@ -852,8 +748,6 @@ noncomputable def partsToLink
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) : LinkConfig 2 :=
   piToLink (partsToPi U0 U1 W0 W1)
-
-
 
 noncomputable def periodicPartitionPi (β : ℝ) : ℝ :=
   ∫ U, boltzmannPlus (by decide : 0 < 2) β (piToLink U) ∂piHaar 2
@@ -869,7 +763,6 @@ theorem twistedBoltzmann_eq_inserted (β : ℝ) (U : LinkConfig 2) :
   unfold boltzmannMinus insertedBoltzmann
   rw [twisted_action_eq_inserted]
 
-
 noncomputable def slabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 : PartW0 → SU2) : ℝ :=
   Real.exp (-β *
@@ -879,7 +772,6 @@ noncomputable def slabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2
 
 noncomputable def transferKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ :=
   ∫ W0, slabKernel β U0 U1 W0 ∂partHaarW0
-
 
 theorem periodic_action_eq_two_slabs (U : LinkConfig 2) :
     totalPeriodicAction (by decide : 0 < 2) U =
@@ -891,7 +783,6 @@ theorem periodic_action_eq_two_slabs (U : LinkConfig 2) :
        temporalSlabAction (by decide : 0 < 2) 1 U) := by
   rw [periodic_action_split_two]
   ring
-
 
 theorem partsToPi_apply
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
@@ -922,7 +813,6 @@ theorem partsToPi_apply
       · exact h0 ⟨hx, hd⟩
       · exact h1 ⟨hx, hd⟩
 
-
 theorem partsToLink_spatial (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)
     (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :
@@ -948,45 +838,6 @@ theorem partsToLink_slab0 (U0 : Part0 → SU2) (U1 : Part1 → SU2)
   have h1 : ¬ slicePred 1 (x, ⟨0, by decide⟩) := by intro h; exact h.2 rfl
   have w0 : slabPred 0 (x, ⟨0, by decide⟩) := ⟨hx0, rfl⟩
   rw [dif_neg h0, dif_neg h0, dif_neg h1, dif_neg h1, dif_pos w0, dif_pos w0]
-
-
-theorem spatial_holonomy_indep_return
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2)
-    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)
-    (x : Site 2) (μ ν : Dir) (hμ : μ.val ≠ 0) (hν : ν.val ≠ 0) :
-    plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1) x μ ν =
-      plaqHolonomy (by decide : 0 < 2) (partsToLink U0 U1 W0 W1') x μ ν := by
-  unfold plaqHolonomy
-  have hμs : (shiftSite (by decide : 0 < 2) x μ).1.val = x.1.val ∨ True := Or.inr trivial
-  rw [partsToLink_spatial U0 U1 W0 W1 W1' x μ hμ]
-  rw [partsToLink_spatial U0 U1 W0 W1 W1' (shiftSite (by decide : 0 < 2) x μ) ν hν]
-  rw [partsToLink_spatial U0 U1 W0 W1 W1' (shiftSite (by decide : 0 < 2) x ν) μ hμ]
-  rw [partsToLink_spatial U0 U1 W0 W1 W1' x ν hν]
-
-theorem spatial_action_indep_return (t : ℕ)
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2)
-    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2) :
-    spatialSliceAction (by decide : 0 < 2) t (partsToLink U0 U1 W0 W1) =
-      spatialSliceAction (by decide : 0 < 2) t (partsToLink U0 U1 W0 W1') := by
-  unfold spatialSliceAction
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  refine Finset.sum_congr rfl ?_
-  intro μ _
-  refine Finset.sum_congr rfl ?_
-  intro ν _
-  by_cases hs : x.1.val = t ∧ isSpatialPlaq μ ν = true
-  · simp [hs]
-    have hsp := hs.2
-    simp [isSpatialPlaq] at hsp
-    have hμ : μ.val ≠ 0 := fun h => hsp.1 (Fin.ext h)
-    have hν : ν.val ≠ 0 := fun h => hsp.2 (Fin.ext h)
-    by_cases hμν : μ.val < ν.val
-    · simp [plaqTerm, hμν, periodicPlaqAction,
-        spatial_holonomy_indep_return U0 U1 W0 W1 W1' x μ ν hμ hν]
-    · simp [plaqTerm, hμν]
-  · simp [hs]
-
 
 theorem temporal0_holonomy_indep_return
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
@@ -1031,7 +882,6 @@ theorem temporal_slab0_indep_return
       exact hs ⟨congrArg Fin.val h.1, congrArg Fin.val h.2⟩
     simp [hs']
 
-
 theorem continuous_su2_a : Continuous (fun q : SU2 => q.a) := by
   have : (fun q : SU2 => q.a) = (fun x : sphere (0 : E4) 1 => x.1 0) ∘ su2ToSphere := by
     funext q
@@ -1059,7 +909,6 @@ theorem continuous_su2_d : Continuous (fun q : SU2 => q.d) := by
     rfl
   rw [this]
   exact ((PiLp.continuous_apply 2 _ 3).comp continuous_subtype_val).comp continuous_su2ToSphere
-
 
 theorem continuous_su2_of_coords {X : Type*} [TopologicalSpace X] (f : X → SU2)
     (ha : Continuous (fun x => (f x).a))
@@ -1110,7 +959,6 @@ theorem continuous_su2_mul : Continuous (fun p : SU2 × SU2 => p.1.mul p.2) := b
     have hd' := continuous_su2_d
     fun_prop [continuous_su2_a, continuous_su2_b, continuous_su2_c, continuous_su2_d]
 
-
 theorem continuous_su2_inv : Continuous (fun q : SU2 => q.inv) := by
   apply continuous_su2_of_coords
   · simpa [SU2.inv] using continuous_su2_a
@@ -1123,7 +971,6 @@ theorem continuous_su2_re : Continuous SU2.re := continuous_su2_a
 theorem continuous_eval_link (x : Site 2) (μ : Dir) :
     Continuous (fun U : PiConfig 2 => U (x, μ)) :=
   continuous_apply _
-
 
 set_option maxHeartbeats 2000000 in
 theorem continuous_plaqHolonomy_pi (x : Site 2) (μ ν : Dir) :
@@ -1162,7 +1009,6 @@ theorem continuous_periodicAction_pi :
   · simp only [h, ↓reduceIte]
     exact continuous_const
 
-
 instance : CompactSpace SU2 :=
   su2SphereHomeomorph.symm.compactSpace
 
@@ -1176,7 +1022,6 @@ theorem continuous_boltzmannPlus_pi (β : ℝ) :
   unfold boltzmannPlus
   exact Real.continuous_exp.comp (continuous_const.mul continuous_periodicAction_pi)
 
-
 instance : OpensMeasurableSpace SU2 := ⟨le_rfl⟩
 
 instance : SecondCountableTopology SU2 :=
@@ -1189,14 +1034,6 @@ instance : OpensMeasurableSpace (PiConfig 2) := by
 instance : IsProbabilityMeasure (piHaar 2) := by
   unfold piHaar
   infer_instance
-
-theorem boltzmannPlus_pi_integrable (β : ℝ) :
-    Integrable (fun U : PiConfig 2 =>
-      boltzmannPlus (by decide : 0 < 2) β (piToLink U)) (piHaar 2) :=
-  (continuous_boltzmannPlus_pi β).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
-
-
 
 theorem continuous_piSplit : Continuous piSplitEquiv := by
   refine continuous_prodMk.mpr ⟨?_, continuous_prodMk.mpr ⟨?_, continuous_prodMk.mpr ⟨?_, ?_⟩⟩⟩
@@ -1267,8 +1104,6 @@ theorem integral_piSplit (f : PiConfig 2 → ℝ) :
     exact Filter.Eventually.of_forall (fun U => by
       change f U = f (piSplitEquiv.symm (piSplitMeasurableEquiv U))
       rw [hfun, Equiv.symm_apply_apply])
-
-
 
 theorem partsToLink_spatial_indep_slabs
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
@@ -1345,8 +1180,6 @@ theorem slabKernel_eq_exp (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 : PartW0 → SU2) :
     slabKernel β U0 U1 W0 = Real.exp (-β * slab0Action U0 U1 W0) := by
   rfl
-
-
 
 theorem partsToLink_slab1 (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W0 W0' : PartW0 → SU2) (W1 : PartW1 → SU2)
@@ -1429,14 +1262,6 @@ theorem boltzmannPlus_parts (β : ℝ)
   congr 1
   ring
 
-
-
-theorem piToLink_partsToPi
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2)
-    (W0 : PartW0 → SU2) (W1 : PartW1 → SU2) :
-    piToLink (piSplitEquiv.symm (U0, U1, W0, W1)) = partsToLink U0 U1 W0 W1 :=
-  rfl
-
 noncomputable def slab1Kernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)
     (W1 : PartW1 → SU2) : ℝ :=
   Real.exp (-β * slab1Action U0 U1 W1)
@@ -1451,8 +1276,6 @@ theorem periodicPartition_eq_split (β : ℝ) :
         ∂(partHaar0.prod (partHaar1.prod (partHaarW0.prod partHaarW1))) := by
   unfold periodicPartitionPi
   exact integral_piSplit _
-
-
 
 theorem continuous_piToLink : Continuous (piToLink (L := 2)) := by
   refine continuous_pi (fun x => ?_)
@@ -1498,8 +1321,6 @@ theorem boltzmannPlus_parts_integrable (β : ℝ) :
   (continuous_boltzmannPlus_parts β).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-
-
 theorem periodicPartition_eq_iterated (β : ℝ) :
     periodicPartitionPi β =
       ∫ U0, ∫ q, boltzmannPlus (by decide : 0 < 2) β
@@ -1507,8 +1328,6 @@ theorem periodicPartition_eq_iterated (β : ℝ) :
         ∂(partHaar1.prod (partHaarW0.prod partHaarW1)) ∂partHaar0 := by
   rw [periodicPartition_eq_split]
   exact integral_prod _ (boltzmannPlus_parts_integrable β)
-
-
 
 theorem continuous_boltzmannPlus_inner (β : ℝ) (U0 : Part0 → SU2) :
     Continuous (fun q :
@@ -1573,8 +1392,6 @@ theorem periodicPartition_eq_iterated4 (β : ℝ) :
   intro W1
   rfl
 
-
-
 theorem periodicPartition_eq_slab_product (β : ℝ) :
     periodicPartitionPi β =
       ∫ U0, ∫ U1, ∫ W0, ∫ W1,
@@ -1616,39 +1433,9 @@ theorem continuous_slabKernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU
   rw [this]
   exact hc.div_const _
 
-theorem continuous_slab1Kernel (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
-    Continuous (fun W1 : PartW1 → SU2 => slab1Kernel β U0 U1 W1) := by
-  let one0 : PartW0 → SU2 := fun _ => SU2.one
-  have h := continuous_boltzmannPlus_slabs β U0 U1
-  have hc : Continuous (fun W1 : PartW1 → SU2 =>
-      boltzmannPlus (by decide : 0 < 2) β (partsToLink U0 U1 one0 W1)) :=
-    h.comp (continuous_const.prodMk continuous_id)
-  have hfac : (fun W1 : PartW1 → SU2 =>
-      boltzmannPlus (by decide : 0 < 2) β (partsToLink U0 U1 one0 W1)) =
-      fun W1 => slabKernel β U0 U1 one0 * slab1Kernel β U0 U1 W1 := by
-    funext W1
-    exact boltzmannPlus_parts β U0 U1 one0 W1
-  have hpos : slabKernel β U0 U1 one0 ≠ 0 := by
-    rw [slabKernel_eq_exp]
-    exact (Real.exp_pos _).ne'
-  have : (fun W1 : PartW1 → SU2 => slab1Kernel β U0 U1 W1) =
-      fun W1 =>
-        boltzmannPlus (by decide : 0 < 2) β (partsToLink U0 U1 one0 W1) /
-          slabKernel β U0 U1 one0 := by
-    funext W1
-    rw [congrFun hfac W1]
-    exact (mul_div_cancel_left₀ _ hpos).symm
-  rw [this]
-  exact hc.div_const _
-
 theorem slabKernel_integrable (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
     Integrable (fun W0 : PartW0 → SU2 => slabKernel β U0 U1 W0) partHaarW0 :=
   (continuous_slabKernel β U0 U1).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
-
-theorem slab1Kernel_integrable (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
-    Integrable (fun W1 : PartW1 → SU2 => slab1Kernel β U0 U1 W1) partHaarW1 :=
-  (continuous_slab1Kernel β U0 U1).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 theorem integral_slab_product (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
@@ -1676,9 +1463,6 @@ theorem periodicPartition_eq_transfer_product (β : ℝ) :
   intro U1
   exact integral_slab_product β U0 U1
 
-
-
-
 theorem twistedPartition_eq_split (β : ℝ) :
     twistedPartitionPi β =
       ∫ p, boltzmannMinus (by decide : 0 < 2) β
@@ -1695,15 +1479,6 @@ noncomputable def insertedSlab0Action
       (partsToLink U0 U1 W0 (fun _ => SU2.one)) +
     temporalSlabAction (by decide : 0 < 2) 0
       (centerFlipLink (partsToLink U0 U1 W0 (fun _ => SU2.one)))
-
-
-theorem partsToLink_slab0_indep_return
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2)
-    (W0 : PartW0 → SU2) (W1 W1' : PartW1 → SU2)
-    (x : Site 2) (hx0 : x.1.val = 0) :
-    partsToLink U0 U1 W0 W1 x ⟨0, by decide⟩ =
-      partsToLink U0 U1 W0 W1' x ⟨0, by decide⟩ :=
-  partsToLink_slab0 U0 U1 W0 W1 W1' x hx0
 
 theorem centerFlip_parts_spatial
     (U0 : Part0 → SU2) (U1 : Part1 → SU2)
@@ -1795,8 +1570,6 @@ theorem twistedBoltzmann_parts (β : ℝ)
   rw [inserted_action_parts, ← Real.exp_add]
   congr 1
   ring
-
-
 
 theorem continuous_sheetCharacterSum_pi :
     Continuous (fun U : PiConfig 2 =>
@@ -1892,8 +1665,6 @@ theorem twistedPartition_eq_iterated4 (β : ℝ) :
   intro W1
   rfl
 
-
-
 noncomputable def insertedTransferKernel (β : ℝ)
     (U0 : Part0 → SU2) (U1 : Part1 → SU2) : ℝ :=
   ∫ W0, insertedSlabKernel β U0 U1 W0 ∂partHaarW0
@@ -1974,8 +1745,6 @@ theorem twistedPartition_eq_transfer_product (β : ℝ) :
   intro U1
   exact integral_inserted_slab_product β U0 U1
 
-
-
 def flipPart0 (U0 : Part0 → SU2) : Part0 → SU2 :=
   fun e =>
     if e.1.2.val = 1 ∧ e.1.1.2.1.val = 0 then (U0 e).neg else U0 e
@@ -2023,7 +1792,6 @@ theorem partsToLink_centerFlip
       exact h0 ⟨hx, hd⟩
     rw [if_neg hflip]
 
-
 theorem insertedSlab0Action_eq_flipped
     (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W0 : PartW0 → SU2) :
     insertedSlab0Action U0 U1 W0 = slab0Action (flipPart0 U0) U1 W0 := by
@@ -2052,8 +1820,6 @@ theorem insertedTransferKernel_eq_flipped (β : ℝ)
     slabKernel β (flipPart0 U0) U1 W0
   rw [insertedSlab0Action_eq_flipped, slabKernel_eq_exp]
 
-
-
 theorem transferKernel_eq_even_add_odd (β : ℝ)
     (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
     transferKernel β U0 U1 =
@@ -2069,8 +1835,6 @@ theorem insertedTransferKernel_eq_even_sub_odd (β : ℝ)
   unfold evenTransferKernel oddTransferKernel
   ring
 
-
-
 noncomputable def evenSectorContribution (β : ℝ) : ℝ :=
   ∫ U0, ∫ U1, evenTransferKernel β U0 U1 * transferKernel1 β U0 U1
     ∂partHaar1 ∂partHaar0
@@ -2078,10 +1842,6 @@ noncomputable def evenSectorContribution (β : ℝ) : ℝ :=
 noncomputable def oddSectorContribution (β : ℝ) : ℝ :=
   ∫ U0, ∫ U1, oddTransferKernel β U0 U1 * transferKernel1 β U0 U1
     ∂partHaar1 ∂partHaar0
-
-
-
-
 
 theorem continuous_link_eval (x : Site 2) (μ : Dir) :
     Continuous (fun U : LinkConfig 2 => U x μ) :=
@@ -2175,8 +1935,6 @@ theorem continuous_slabKernel_joint (β : ℝ) :
   rw [h]
   exact Real.continuous_exp.comp (continuous_const.mul continuous_slab0Action_joint)
 
-
-
 instance : SecondCountableTopology (Part0 → SU2) := inferInstance
 
 theorem continuous_transferKernel (β : ℝ) :
@@ -2189,8 +1947,6 @@ theorem continuous_transferKernel (β : ℝ) :
       slabKernel β p.1 p.2 W0)
     (continuous_slabKernel_joint β) isCompact_univ
   simpa using h
-
-
 
 theorem continuous_partsToLink_joint1 :
     Continuous (fun q : ((Part0 → SU2) × (Part1 → SU2)) × (PartW1 → SU2) =>
@@ -2272,8 +2028,6 @@ theorem continuous_oddTransferKernel (β : ℝ) :
   exact ((continuous_transferKernel β).sub
     ((continuous_transferKernel β).comp continuous_flip_pair)).div_const 2
 
-
-
 theorem periodicPartition_eq_even_add_odd (β : ℝ) :
     periodicPartitionPi β =
       evenSectorContribution β + oddSectorContribution β := by
@@ -2314,8 +2068,6 @@ theorem periodicPartition_eq_even_add_odd (β : ℝ) :
   exact integral_add
     ((heven.integrable_of_hasCompactSupport (μ := partHaar0.prod partHaar1) (HasCompactSupport.of_compactSpace _)))
     ((hodd.integrable_of_hasCompactSupport (μ := partHaar0.prod partHaar1) (HasCompactSupport.of_compactSpace _)))
-
-
 
 theorem twistedPartition_eq_even_sub_odd (β : ℝ) :
     twistedPartitionPi β =
@@ -2372,13 +2124,6 @@ theorem twistedPartition_eq_even_sub_odd (β : ℝ) :
     (hodd.integrable_of_hasCompactSupport (μ := partHaar0.prod partHaar1)
       (HasCompactSupport.of_compactSpace _))
 
-
-
-theorem slabKernel_pos (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2)
-    (W0 : PartW0 → SU2) : 0 < slabKernel β U0 U1 W0 := by
-  rw [slabKernel_eq_exp]
-  exact Real.exp_pos _
-
 theorem su2Prob_openPos : Measure.IsOpenPosMeasure su2Prob := by
   constructor
   intro U hU hne
@@ -2406,23 +2151,11 @@ instance : Measure.IsOpenPosMeasure partHaarW0 := by
   unfold partHaarW0
   infer_instance
 
-theorem transferKernel_pos (β : ℝ) (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
-    0 < transferKernel β U0 U1 := by
-  unfold transferKernel
-  exact integral_pos_of_integrable_nonneg_ne_zero
-    (continuous_slabKernel β U0 U1)
-    (slabKernel_integrable β U0 U1)
-    (fun W0 => le_of_lt (slabKernel_pos β U0 U1 W0))
-    (ne_of_gt (slabKernel_pos β U0 U1 (fun _ => SU2.one)))
-
-
 theorem oddSectorContribution_eq_half_diff (β : ℝ) :
     oddSectorContribution β =
       (periodicPartitionPi β - twistedPartitionPi β) / 2 := by
   rw [periodicPartition_eq_even_add_odd, twistedPartition_eq_even_sub_odd]
   ring
-
-
 
 /-! ### Odd-sector kernel difference at the identity slices
 
@@ -2434,9 +2167,6 @@ for every β > 0. -/
 
 def oneSlice0 : Part0 → SU2 := fun _ => SU2.one
 def oneSlice1 : Part1 → SU2 := fun _ => SU2.one
-
-theorem su2_re_inv (q : SU2) : q.inv.re = q.re := by
-  simp [SU2.inv, SU2.re]
 
 theorem su2_re_one : SU2.one.re = 1 := rfl
 
@@ -2470,11 +2200,6 @@ theorem partsToLink_temporal0
   have h1 : ¬ slicePred 1 (x, ⟨0, by decide⟩) := by intro h; exact h.2 rfl
   have hw0 : slabPred 0 (x, ⟨0, by decide⟩) := ⟨hx, rfl⟩
   rw [dif_neg h0, dif_neg h1, dif_pos hw0]
-
-
-theorem su2_one_mul_one_inv (q r : SU2) :
-    ((q.mul SU2.one).mul (r.inv.mul SU2.one.inv)) = q.mul r.inv := by
-  simp [SU2.mul_one, SU2.inv_one, SU2.one_mul]
 
 theorem temporal_holonomy_identity_slices
     (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :
@@ -2544,12 +2269,6 @@ theorem spatial_action_identity_slices (t : ℕ) (W0 : PartW0 → SU2) :
         spatial_holonomy_identity_slices W0 x μ ν hμ hν, su2_re_one]
     · simp [plaqTerm, hμν]
   · simp [hs]
-
-theorem centerFlip_identity_spatial
-    (W0 : PartW0 → SU2) :
-    centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one)) =
-      partsToLink (flipPart0 oneSlice0) oneSlice1 W0 (fun _ => SU2.one) :=
-  partsToLink_centerFlip oneSlice0 oneSlice1 W0 (fun _ => SU2.one)
 
 theorem temporal_re_centerFlip_identity
     (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :
@@ -2782,30 +2501,6 @@ theorem temporal_centerFlip_sub_identity (W0 : PartW0 → SU2) :
     · intro h
       exact hs ⟨h.1, h.2.1, h.2.2.1⟩
 
-theorem idTemporalRe_le_one (W0 : PartW0 → SU2) (x : Site 2) (ν : Dir) :
-    idTemporalRe W0 x ν ≤ 1 :=
-  su2_re_le_one _
-
-theorem idTemporalRe_ge_neg_one (W0 : PartW0 → SU2) (x : Site 2) (ν : Dir) :
-    -1 ≤ idTemporalRe W0 x ν :=
-  su2_neg_one_le_re _
-
-theorem center_temporal_summand_nonneg
-    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :
-    0 ≤
-      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then
-        (if ν.val = 1 ∧ x.2.1.val = 0 then
-          1 + idTemporalRe W0 x ν
-        else
-          1 - idTemporalRe W0 x ν)
-      else 0 := by
-  split_ifs
-  · have := idTemporalRe_ge_neg_one W0 x ν
-    linarith
-  · have := idTemporalRe_le_one W0 x ν
-    linarith
-  · exact le_rfl
-
 def shift1 (x : Site 2) : Site 2 :=
   shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩
 
@@ -2867,109 +2562,12 @@ noncomputable def centerTerm (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) : 
       1 - idTemporalRe W0 x ν)
   else 0
 
-theorem centerTerm_nonneg (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :
-    0 ≤ centerTerm W0 x μ ν :=
-  center_temporal_summand_nonneg W0 x μ ν
-
 theorem temporal_center_eq_centerTerm (W0 : PartW0 → SU2) :
     temporalSlabAction (by decide : 0 < 2) 0
         (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one))) =
       ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir, centerTerm W0 x μ ν := by
   rw [temporalSlabAction_centerFlip_identity_eq_sum]
   rfl
-
-theorem shift1_x1_of_zero (x : Site 2) (h : x.2.1.val = 0) :
-    (shift1 x).2.1.val = 1 := by
-  simpa [h] using shift1_x1 x
-
-theorem centerTerm_pair_dir1
-    (W0 : PartW0 → SU2) (x : Site 2) (hx1 : x.2.1.val = 0) :
-    centerTerm W0 x ⟨0, by decide⟩ ⟨1, by decide⟩ +
-      centerTerm W0 (shift1 x) ⟨0, by decide⟩ ⟨1, by decide⟩ =
-      if x.1.val = 0 then 2 else 0 := by
-  by_cases hx0 : x.1.val = 0
-  · have hy0 : (shift1 x).1.val = 0 := by simpa [hx0] using shift1_x0 x
-    have hy1 : (shift1 x).2.1.val = 1 := shift1_x1_of_zero x hx1
-    have hpart := temporal_re_partner_identity W0 x hx0
-    unfold centerTerm idTemporalRe at *
-    simp [hx0, hx1, hy0, hy1]
-    -- partner real parts
-    have hpart' :
-        (plaqHolonomy (by decide : 0 < 2)
-          (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one))
-          (shift1 x) ⟨0, by decide⟩ ⟨1, by decide⟩).re =
-        (plaqHolonomy (by decide : 0 < 2)
-          (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one))
-          x ⟨0, by decide⟩ ⟨1, by decide⟩).re := hpart
-    have hdir0 : (0 : Dir) = ⟨0, by decide⟩ := rfl
-    have hdir1 : (1 : Dir) = ⟨1, by decide⟩ := rfl
-    have hshift : shift1 x = shiftSite (by decide : 0 < 2) x ⟨1, by decide⟩ := rfl
-    rw [hdir0, hdir1, hshift, hpart]
-    ring
-  · have hy0 : (shift1 x).1.val ≠ 0 := by
-      intro h
-      apply hx0
-      have := shift1_x0 x
-      omega
-    unfold centerTerm
-    simp [hx0, hy0]
-
-theorem sum_dir1_pair_eq_eight :
-    ∑ x : Site 2, (if x.2.1.val = 0 then (if x.1.val = 0 then (2 : ℝ) else 0) else 0) = 8 := by
-  simp [Site, Fintype.sum_prod_type, Fin.sum_univ_two]
-  norm_num
-
-theorem sum_centerTerm_dir1 (W0 : PartW0 → SU2) :
-    ∑ x : Site 2, centerTerm W0 x ⟨0, by decide⟩ ⟨1, by decide⟩ = 8 := by
-  rw [sum_site_pair_x1]
-  have hpair :
-      ∑ x : Site 2,
-          (if x.2.1.val = 0 then
-            centerTerm W0 x ⟨0, by decide⟩ ⟨1, by decide⟩ +
-              centerTerm W0 (shift1 x) ⟨0, by decide⟩ ⟨1, by decide⟩
-          else 0) =
-        ∑ x : Site 2,
-          (if x.2.1.val = 0 then (if x.1.val = 0 then (2 : ℝ) else 0) else 0) := by
-    refine Finset.sum_congr rfl ?_
-    intro x _
-    by_cases hx1 : x.2.1.val = 0
-    · rw [if_pos hx1, if_pos hx1, centerTerm_pair_dir1 W0 x hx1]
-    · simp [hx1]
-  rw [hpair, sum_dir1_pair_eq_eight]
-
-theorem sum_centerTerm_ge_dir1 (W0 : PartW0 → SU2) :
-    (8 : ℝ) ≤ ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir, centerTerm W0 x μ ν := by
-  have hswap :
-      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir, centerTerm W0 x μ ν =
-        ∑ μ : Dir, ∑ ν : Dir, ∑ x : Site 2, centerTerm W0 x μ ν := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl ?_
-    intro μ _
-    rw [Finset.sum_comm]
-  rw [hswap]
-  have hnonneg : ∀ μ : Dir, ∀ ν : Dir,
-      0 ≤ ∑ x : Site 2, centerTerm W0 x μ ν := by
-    intro μ ν
-    exact Finset.sum_nonneg (fun x _ => centerTerm_nonneg W0 x μ ν)
-  have hμ :
-      ∑ ν : Dir, ∑ x : Site 2, centerTerm W0 x ⟨0, by decide⟩ ν ≤
-        ∑ μ : Dir, ∑ ν : Dir, ∑ x : Site 2, centerTerm W0 x μ ν :=
-    Finset.single_le_sum (fun μ _ => Finset.sum_nonneg (fun ν _ => hnonneg μ ν))
-      (Finset.mem_univ (⟨0, by decide⟩ : Dir))
-  have hν :
-      ∑ x : Site 2, centerTerm W0 x ⟨0, by decide⟩ ⟨1, by decide⟩ ≤
-        ∑ ν : Dir, ∑ x : Site 2, centerTerm W0 x ⟨0, by decide⟩ ν :=
-    Finset.single_le_sum (fun ν _ => hnonneg ⟨0, by decide⟩ ν)
-      (Finset.mem_univ (⟨1, by decide⟩ : Dir))
-  have h8 := sum_centerTerm_dir1 W0
-  linarith
-
-theorem temporal_centerFlip_identity_ge_eight (W0 : PartW0 → SU2) :
-    (8 : ℝ) ≤
-      temporalSlabAction (by decide : 0 < 2) 0
-        (centerFlipLink (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one))) := by
-  rw [temporal_center_eq_centerTerm]
-  exact sum_centerTerm_ge_dir1 W0
 
 def sphereNeg (x : sphere (0 : E4) 1) : sphere (0 : E4) 1 :=
   ⟨-x.1, by simpa [mem_sphere_zero_iff_norm] using x.2⟩
@@ -3068,20 +2666,12 @@ theorem su2Haar_map_neg : Measure.map su2Neg su2Haar = su2Haar := by
     rw [sphereToSU2_sphereNeg]
   rw [hcomp, ← Measure.map_map measurable_sphereToSU2 measurable_sphereNeg, su2HaarSphere_map_neg]
 
-theorem su2Neg_neg (q : SU2) : su2Neg (su2Neg q) = q := su2_neg_neg q
-
 theorem su2Prob_map_neg : Measure.map su2Neg su2Prob = su2Prob := by
   unfold su2Prob
   rw [Measure.map_smul _ continuous_su2Neg.measurable.aemeasurable, su2Haar_map_neg]
 
 def temporalSignFlip (W0 : PartW0 → SU2) : PartW0 → SU2 :=
   fun e => if e.1.1.2.1.val = 1 then (W0 e).neg else W0 e
-
-theorem temporalSignFlip_involutive (W0 : PartW0 → SU2) :
-    temporalSignFlip (temporalSignFlip W0) = W0 := by
-  funext e
-  unfold temporalSignFlip
-  split_ifs <;> simp [SU2.neg]
 
 theorem continuous_temporalSignFlip : Continuous temporalSignFlip := by
   apply continuous_pi
@@ -3122,13 +2712,6 @@ theorem partHaarW0_map_temporalSignFlip :
   unfold partHaarW0
   rw [hfun, Measure.pi_map_pi (fun e => (hf e).aemeasurable)]
   simp_rw [hmap]
-
-theorem partsToLink_spatial_signFlip
-    (W0 : PartW0 → SU2) (x : Site 2) (μ : Dir) (hμ : μ.val ≠ 0) :
-    partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one) x μ =
-      partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one) x μ := by
-  rw [partsToLink_spatial_one (temporalSignFlip W0) (fun _ => SU2.one) x μ hμ,
-      partsToLink_spatial_one W0 (fun _ => SU2.one) x μ hμ]
 
 theorem partsToLink_temporal_signFlip
     (W0 : PartW0 → SU2) (x : Site 2) (hx : x.1.val = 0) :
@@ -3254,87 +2837,6 @@ theorem temporal_re_centerFlip_signFlip_identity
       linarith
   · rw [if_neg hp, if_neg hp]
     exact hsign
-
-theorem temporal_term_signFlip_identity
-    (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :
-    (if x.1.val = 0 ∧ μ.val = 0 then
-        plaqTerm (by decide : 0 < 2)
-          (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one)) x μ ν
-      else 0) =
-      if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then
-        1 - (plaqHolonomy (by decide : 0 < 2)
-          (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one))
-          x ⟨0, by decide⟩ ν).re
-      else 0 := by
-  by_cases hs : x.1.val = 0 ∧ μ.val = 0
-  · have hμ : μ = ⟨0, by decide⟩ := Fin.ext hs.2
-    subst hμ
-    by_cases hlt : (⟨0, by decide⟩ : Dir).val < ν.val
-    · simp [hs, hlt, plaqTerm, periodicPlaqAction]
-    · simp [hs, hlt, plaqTerm]
-  · rw [if_neg hs, if_neg]
-    intro h
-    exact hs ⟨h.1, h.2.1⟩
-
-theorem temporalSlabAction_signFlip_identity_eq_sum (W0 : PartW0 → SU2) :
-    temporalSlabAction (by decide : 0 < 2) 0
-        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one)) =
-      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,
-        if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val then
-          1 - (plaqHolonomy (by decide : 0 < 2)
-            (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one))
-            x ⟨0, by decide⟩ ν).re
-        else 0 := by
-  unfold temporalSlabAction
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  refine Finset.sum_congr rfl ?_
-  intro μ _
-  refine Finset.sum_congr rfl ?_
-  intro ν _
-  exact temporal_term_signFlip_identity W0 x μ ν
-
-theorem temporalSlabAction_signFlip_sub_identity (W0 : PartW0 → SU2) :
-    temporalSlabAction (by decide : 0 < 2) 0
-        (partsToLink oneSlice0 oneSlice1 (temporalSignFlip W0) (fun _ => SU2.one)) -
-      temporalSlabAction (by decide : 0 < 2) 0
-        (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one)) =
-      ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,
-        if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val ∧ ν.val = 1 then
-          2 * idTemporalRe W0 x ν
-        else 0 := by
-  rw [temporalSlabAction_signFlip_identity_eq_sum, temporalSlabAction_identity_eq_sum]
-  rw [← Finset.sum_sub_distrib]
-  simp_rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  refine Finset.sum_congr rfl ?_
-  intro μ _
-  refine Finset.sum_congr rfl ?_
-  intro ν _
-  by_cases hs : x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val
-  · rw [if_pos hs, if_pos hs]
-    have hν : ν.val ≠ 0 := by
-      have : μ.val = 0 := hs.2.1
-      have := hs.2.2
-      omega
-    have hre := temporal_re_signFlip_identity W0 x hs.1 ν hν
-    have hid : idTemporalRe W0 x ν =
-        (plaqHolonomy (by decide : 0 < 2)
-          (partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one))
-          x ⟨0, by decide⟩ ν).re := rfl
-    by_cases hν1 : ν.val = 1
-    · rw [if_pos ⟨hs.1, hs.2.1, hs.2.2, hν1⟩, hre, if_pos hν1, hid]
-      ring
-    · have hnot : ¬ (x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val ∧ ν.val = 1) := by
-        intro h
-        exact hν1 h.2.2.2
-      rw [if_neg hnot, hre]
-      simp [hν1, hid]
-  · rw [if_neg hs, if_neg hs, if_neg]
-    · ring
-    · intro h
-      exact hs ⟨h.1, h.2.1, h.2.2.1⟩
 
 theorem temporal_term_centerFlip_signFlip_identity
     (W0 : PartW0 → SU2) (x : Site 2) (μ ν : Dir) :
@@ -3678,54 +3180,6 @@ theorem transferKernel_identity_eq_cosh (β : ℝ) :
     ring
   linarith
 
-theorem insertedTransferKernel_identity_le_transfer (β : ℝ) :
-    insertedTransferKernel β oneSlice0 oneSlice1 ≤
-      transferKernel β oneSlice0 oneSlice1 := by
-  rw [transferKernel_identity_eq_cosh]
-  unfold insertedTransferKernel
-  refine integral_mono
-    (insertedSlabKernel_integrable β oneSlice0 oneSlice1)
-    ?_ ?_
-  · have hc : Continuous (fun W0 : PartW0 → SU2 =>
-        insertedSlabKernel β oneSlice0 oneSlice1 W0 *
-          Real.cosh (2 * β * flippedReSum W0)) := by
-      refine (continuous_insertedSlabKernel β oneSlice0 oneSlice1).mul ?_
-      refine Real.continuous_cosh.comp ?_
-      refine continuous_const.mul ?_
-      have hparts : Continuous (fun W0 : PartW0 → SU2 =>
-          partsToLink oneSlice0 oneSlice1 W0 (fun _ => SU2.one)) :=
-        continuous_partsToLink_joint.comp
-          ((continuous_const (y := (oneSlice0, oneSlice1))).prodMk continuous_id)
-      have hid : ∀ x : Site 2, ∀ ν : Dir,
-          Continuous (fun W0 : PartW0 → SU2 => idTemporalRe W0 x ν) := by
-        intro x ν
-        unfold idTemporalRe
-        exact continuous_su2_a.comp
-          ((continuous_plaqHolonomy_link x ⟨0, by decide⟩ ν).comp hparts)
-      change Continuous (fun W0 : PartW0 → SU2 =>
-        ∑ x : Site 2, ∑ μ : Dir, ∑ ν : Dir,
-          if x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val ∧ ν.val = 1 ∧ x.2.1.val = 0 then
-            idTemporalRe W0 x ν else 0)
-      refine continuous_finsetSum _ ?_
-      intro x _
-      refine continuous_finsetSum _ ?_
-      intro μ _
-      refine continuous_finsetSum _ ?_
-      intro ν _
-      by_cases hs : x.1.val = 0 ∧ μ.val = 0 ∧ μ.val < ν.val ∧ ν.val = 1 ∧ x.2.1.val = 0
-      · simp only [hs, and_self, ↓reduceIte]
-        exact hid x ν
-      · simp only [hs, ↓reduceIte]
-        exact continuous_const
-    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  · intro W0
-    have hpos : 0 < insertedSlabKernel β oneSlice0 oneSlice1 W0 := by
-      unfold insertedSlabKernel
-      exact Real.exp_pos _
-    have hcosh : 1 ≤ Real.cosh (2 * β * flippedReSum W0) :=
-      Real.one_le_cosh _
-    nlinarith
-
 theorem idTemporalRe_all_one (x : Site 2) (hx : x.1.val = 0) (ν : Dir) (hν : ν.val ≠ 0) :
     idTemporalRe (fun _ => SU2.one) x ν = 1 := by
   unfold idTemporalRe
@@ -3925,27 +3379,6 @@ def slab1ToSlab0 (e : PartW1) : PartW0 :=
       omega
     · exact hd⟩
 
-def slice0ToSlice1 (e : Part0) : Part1 :=
-  ⟨timeShiftIndex e.1, by
-    have hx : e.1.1.1.val = 0 := e.2.1
-    have hd : e.1.2.val ≠ 0 := e.2.2
-    constructor
-    · have hs := timeShiftSite_x0 e.1.1
-      change (timeShiftSite e.1.1).1.val = 1
-      rw [hs, if_pos hx]
-    · exact hd⟩
-
-def slice1ToSlice0 (e : Part1) : Part0 :=
-  ⟨timeShiftIndex e.1, by
-    have hx : e.1.1.1.val = 1 := e.2.1
-    have hd : e.1.2.val ≠ 0 := e.2.2
-    constructor
-    · have hs := timeShiftSite_x0 e.1.1
-      change (timeShiftSite e.1.1).1.val = 0
-      rw [hs, if_neg]
-      omega
-    · exact hd⟩
-
 def slab0ToSlab1 (e : PartW0) : PartW1 :=
   ⟨timeShiftIndex e.1, by
     have hx : e.1.1.1.val = 0 := e.2.1
@@ -3956,90 +3389,8 @@ def slab0ToSlab1 (e : PartW0) : PartW1 :=
       rw [hs, if_pos hx]
     · exact hd⟩
 
-def shiftSlice0 (U0 : Part0 → SU2) : Part1 → SU2 :=
-  fun e => U0 (slice1ToSlice0 e)
-
-def shiftSlice1 (U1 : Part1 → SU2) : Part0 → SU2 :=
-  fun e => U1 (slice0ToSlice1 e)
-
 def shiftSlab1 (W1 : PartW1 → SU2) : PartW0 → SU2 :=
   fun e => W1 (slab0ToSlab1 e)
-
-theorem partsToLink_timeShift
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2)
-    (x : Site 2) (μ : Dir) :
-    partsToLink (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one) x μ =
-      partsToLink U0 U1 (fun _ => SU2.one) W1 (timeShiftSite x) μ := by
-  unfold partsToLink
-  change partsToPi (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one) (x, μ) =
-    partsToPi U0 U1 (fun _ => SU2.one) W1 (timeShiftSite x, μ)
-  rw [partsToPi_apply, partsToPi_apply]
-  have hx := timeShiftSite_x0 x
-  by_cases h0 : slicePred 0 (x, μ)
-  · have hshift : slicePred 1 (timeShiftSite x, μ) := by
-      constructor
-      · change (timeShiftSite x).1.val = 1
-        rw [hx, if_pos h0.1]
-      · exact h0.2
-    have hn0 : ¬ slicePred 0 (timeShiftSite x, μ) := by
-      intro h
-      have : (timeShiftSite x).1.val = 0 := h.1
-      have : (timeShiftSite x).1.val = 1 := hshift.1
-      omega
-    rw [dif_pos h0, dif_neg hn0, dif_pos hshift]
-    unfold shiftSlice1
-    congr 1
-  · by_cases h1 : slicePred 1 (x, μ)
-    · have hshift : slicePred 0 (timeShiftSite x, μ) := by
-        constructor
-        · change (timeShiftSite x).1.val = 0
-          rw [hx, if_neg]
-          have : x.1.val = 1 := h1.1
-          omega
-        · exact h1.2
-      rw [dif_neg h0, dif_pos h1, dif_pos hshift]
-      unfold shiftSlice0
-      congr 1
-    · by_cases w0 : slabPred 0 (x, μ)
-      · have hshift : slabPred 1 (timeShiftSite x, μ) := by
-          constructor
-          · change (timeShiftSite x).1.val = 1
-            rw [hx, if_pos w0.1]
-          · exact w0.2
-        have ns0 : ¬ slicePred 0 (timeShiftSite x, μ) := by
-          intro h; exact h.2 hshift.2
-        have ns1 : ¬ slicePred 1 (timeShiftSite x, μ) := by
-          intro h; exact h.2 hshift.2
-        have nw0 : ¬ slabPred 0 (timeShiftSite x, μ) := by
-          intro h
-          have : (timeShiftSite x).1.val = 0 := h.1
-          have : (timeShiftSite x).1.val = 1 := hshift.1
-          omega
-        rw [dif_neg h0, dif_neg h1, dif_pos w0, dif_neg ns0, dif_neg ns1, dif_neg nw0, dif_pos hshift]
-        unfold shiftSlab1
-        congr 1
-      · have w1 : slabPred 1 (x, μ) := by
-          have hx2 : x.1.val = 0 ∨ x.1.val = 1 := by
-            have := x.1.isLt
-            omega
-          have hd : μ.val = 0 ∨ μ.val ≠ 0 := eq_or_ne μ.val 0
-          rcases hx2 with hx0 | hx1
-          · rcases hd with hd0 | hdn
-            · exact False.elim (w0 ⟨hx0, hd0⟩)
-            · exact False.elim (h0 ⟨hx0, hdn⟩)
-          · rcases hd with hd0 | hdn
-            · exact ⟨hx1, hd0⟩
-            · exact False.elim (h1 ⟨hx1, hdn⟩)
-        have hshift : slabPred 0 (timeShiftSite x, μ) := by
-          constructor
-          · change (timeShiftSite x).1.val = 0
-            rw [hx, if_neg]
-            have : x.1.val = 1 := w1.1
-            omega
-          · exact w1.2
-        have ns0 : ¬ slicePred 0 (timeShiftSite x, μ) := by intro h; exact h.2 hshift.2
-        have ns1 : ¬ slicePred 1 (timeShiftSite x, μ) := by intro h; exact h.2 hshift.2
-        rw [dif_neg h0, dif_neg h1, dif_neg w0, dif_pos w1, dif_neg ns0, dif_neg ns1, dif_pos hshift]
 
 theorem timeShiftSite_shift (x : Site 2) (μ : Dir) :
     timeShiftSite (shiftSite (by decide : 0 < 2) x μ) =
@@ -4047,19 +3398,6 @@ theorem timeShiftSite_shift (x : Site 2) (μ : Dir) :
   unfold timeShiftSite shiftSite
   rcases μ with ⟨m, hm⟩
   interval_cases m <;> simp
-
-theorem plaqHolonomy_timeShift
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2)
-    (x : Site 2) (μ ν : Dir) :
-    plaqHolonomy (by decide : 0 < 2)
-        (partsToLink (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one))
-        x μ ν =
-      plaqHolonomy (by decide : 0 < 2)
-        (partsToLink U0 U1 (fun _ => SU2.one) W1)
-        (timeShiftSite x) μ ν := by
-  unfold plaqHolonomy
-  rw [partsToLink_timeShift, partsToLink_timeShift, partsToLink_timeShift, partsToLink_timeShift]
-  rw [timeShiftSite_shift, timeShiftSite_shift]
 
 theorem sum_timeShiftSite (f : Site 2 → ℝ) :
     ∑ x : Site 2, f (timeShiftSite x) = ∑ x : Site 2, f x := by
@@ -4074,145 +3412,6 @@ theorem sum_timeShiftSite (f : Site 2 → ℝ) :
     exact timeShiftSite_twice y
   · intro x _
     rfl
-
-theorem plaqTerm_timeShift
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2)
-    (x : Site 2) (μ ν : Dir) :
-    plaqTerm (by decide : 0 < 2)
-        (partsToLink (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one))
-        x μ ν =
-      plaqTerm (by decide : 0 < 2)
-        (partsToLink U0 U1 (fun _ => SU2.one) W1)
-        (timeShiftSite x) μ ν := by
-  unfold plaqTerm
-  by_cases h : μ.val < ν.val
-  · rw [if_pos h, if_pos h]
-    unfold periodicPlaqAction
-    rw [plaqHolonomy_timeShift]
-  · rw [if_neg h, if_neg h]
-
-theorem temporalSlabAction_timeShift
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :
-    temporalSlabAction (by decide : 0 < 2) 0
-        (partsToLink (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one)) =
-      temporalSlabAction (by decide : 0 < 2) 1
-        (partsToLink U0 U1 (fun _ => SU2.one) W1) := by
-  unfold temporalSlabAction
-  rw [← sum_timeShiftSite (fun x => ∑ μ : Dir, ∑ ν : Dir,
-    if x.1.val = 1 ∧ μ.val = 0 then
-      plaqTerm (by decide : 0 < 2)
-        (partsToLink U0 U1 (fun _ => SU2.one) W1) x μ ν
-    else 0)]
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  refine Finset.sum_congr rfl ?_
-  intro μ _
-  refine Finset.sum_congr rfl ?_
-  intro ν _
-  rw [plaqTerm_timeShift]
-  have hx := timeShiftSite_x0 x
-  by_cases h : x.1.val = 0 ∧ μ.val = 0
-  · have h' : (timeShiftSite x).1.val = 1 ∧ μ.val = 0 := by
-      constructor
-      · rw [hx, if_pos h.1]
-      · exact h.2
-    rw [if_pos h, if_pos h']
-  · have h' : ¬ ((timeShiftSite x).1.val = 1 ∧ μ.val = 0) := by
-      intro hs
-      apply h
-      constructor
-      · have := hx
-        by_cases hx0 : x.1.val = 0
-        · exact hx0
-        · rw [if_neg hx0] at this
-          have : (timeShiftSite x).1.val = 1 := hs.1
-          omega
-      · exact hs.2
-    rw [if_neg h, if_neg h']
-
-theorem spatialSliceAction_timeShift
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) (t : ℕ)
-    (ht : t = 0 ∨ t = 1) :
-    spatialSliceAction (by decide : 0 < 2) t
-        (partsToLink (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) (fun _ => SU2.one)) =
-      spatialSliceAction (by decide : 0 < 2) (if t = 0 then 1 else 0)
-        (partsToLink U0 U1 (fun _ => SU2.one) W1) := by
-  unfold spatialSliceAction
-  rw [← sum_timeShiftSite (fun x => ∑ μ : Dir, ∑ ν : Dir,
-    if x.1.val = (if t = 0 then 1 else 0) ∧ isSpatialPlaq μ ν = true then
-      plaqTerm (by decide : 0 < 2)
-        (partsToLink U0 U1 (fun _ => SU2.one) W1) x μ ν
-    else 0)]
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  refine Finset.sum_congr rfl ?_
-  intro μ _
-  refine Finset.sum_congr rfl ?_
-  intro ν _
-  rw [plaqTerm_timeShift]
-  have hx := timeShiftSite_x0 x
-  rcases ht with ht0 | ht1
-  · subst ht0
-    rw [if_pos rfl]
-    by_cases h : x.1.val = 0 ∧ isSpatialPlaq μ ν = true
-    · have h' : (timeShiftSite x).1.val = 1 ∧ isSpatialPlaq μ ν = true := by
-        constructor
-        · rw [hx, if_pos h.1]
-        · exact h.2
-      simp [h, h']
-    · have h' : ¬ ((timeShiftSite x).1.val = 1 ∧ isSpatialPlaq μ ν = true) := by
-        intro hs
-        apply h
-        constructor
-        · by_cases hx0 : x.1.val = 0
-          · exact hx0
-          · rw [if_neg hx0] at hx
-            have : (timeShiftSite x).1.val = 1 := hs.1
-            omega
-        · exact hs.2
-      rw [if_neg h, if_neg h']
-  · subst ht1
-    rw [if_neg (by decide : ¬ (1 = 0))]
-    by_cases h : x.1.val = 1 ∧ isSpatialPlaq μ ν = true
-    · have h' : (timeShiftSite x).1.val = 0 ∧ isSpatialPlaq μ ν = true := by
-        constructor
-        · rw [hx, if_neg]
-          omega
-        · exact h.2
-      simp [h, h']
-    · have h' : ¬ ((timeShiftSite x).1.val = 0 ∧ isSpatialPlaq μ ν = true) := by
-        intro hs
-        apply h
-        constructor
-        · by_cases hx0 : x.1.val = 0
-          · rw [if_pos hx0] at hx
-            have : (timeShiftSite x).1.val = 0 := hs.1
-            omega
-          · have hxlt : x.1.val < 2 := x.1.isLt
-            omega
-        · exact hs.2
-      rw [if_neg h, if_neg h']
-
-theorem slab1Action_eq_shifted_slab0
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :
-    slab1Action U0 U1 W1 =
-      slab0Action (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) := by
-  unfold slab1Action slab0Action
-  have hs0 := spatialSliceAction_timeShift U0 U1 W1 0 (Or.inl rfl)
-  have hs1 := spatialSliceAction_timeShift U0 U1 W1 1 (Or.inr rfl)
-  have ht := temporalSlabAction_timeShift U0 U1 W1
-  rw [if_pos rfl] at hs0
-  rw [if_neg (by decide : ¬ (1 = 0))] at hs1
-  rw [← hs0, ← hs1, ← ht]
-
-
-theorem slab1Kernel_eq_shifted_slabKernel (β : ℝ)
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) (W1 : PartW1 → SU2) :
-    slab1Kernel β U0 U1 W1 =
-      slabKernel β (shiftSlice1 U1) (shiftSlice0 U0) (shiftSlab1 W1) := by
-  unfold slab1Kernel
-  rw [slabKernel_eq_exp, slab1Action_eq_shifted_slab0]
-
 
 theorem timeShiftIndex_twice (e : LinkIndex 2) :
     timeShiftIndex (timeShiftIndex e) = e := by
@@ -4235,12 +3434,6 @@ def slabIndexEquiv : PartW0 ≃ PartW1 where
   left_inv := slab1ToSlab0_slab0ToSlab1
   right_inv := slab0ToSlab1_slab1ToSlab0
 
-theorem shiftSlab1_eq_piCongr (W1 : PartW1 → SU2) :
-    shiftSlab1 W1 = Equiv.piCongrLeft' (fun _ : PartW1 => SU2) slabIndexEquiv.symm W1 := by
-  funext e
-  rfl
-
-
 theorem shiftSlab1_eq_arrowCongr (W1 : PartW1 → SU2) :
     shiftSlab1 W1 =
       MeasurableEquiv.arrowCongr' slabIndexEquiv.symm (MeasurableEquiv.refl SU2) W1 := by
@@ -4257,35 +3450,6 @@ theorem measurePreserving_shiftSlab1 :
   unfold partHaarW1 partHaarW0
   exact measurePreserving_arrowCongr' (fun _ => su2Prob) (fun _ => su2Prob)
     slabIndexEquiv.symm (MeasurableEquiv.refl SU2) (fun _ => MeasurePreserving.id _)
-
-
-theorem transferKernel1_eq_shifted_transferKernel (β : ℝ)
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
-    transferKernel1 β U0 U1 =
-      transferKernel β (shiftSlice1 U1) (shiftSlice0 U0) := by
-  unfold transferKernel1 transferKernel
-  have hmap : Measure.map shiftSlab1 partHaarW1 = partHaarW0 :=
-    measurePreserving_shiftSlab1.map_eq
-  have hmeas : AEMeasurable shiftSlab1 partHaarW1 :=
-    measurePreserving_shiftSlab1.measurable.aemeasurable
-  rw [← hmap, integral_map hmeas]
-  · refine integral_congr_ae (Filter.Eventually.of_forall ?_)
-    intro W1
-    exact slab1Kernel_eq_shifted_slabKernel β U0 U1 W1
-  · exact (continuous_slabKernel β (shiftSlice1 U1) (shiftSlice0 U0)).aestronglyMeasurable
-
-
-theorem su2_re_mul_comm (p q : SU2) : (p.mul q).re = (q.mul p).re := by
-  simp [SU2.mul, SU2.re]
-  ring
-
-theorem su2_re_mul_cycle (p q r : SU2) :
-    ((p.mul q).mul r).re = ((q.mul r).mul p).re := by
-  simp [SU2.mul, SU2.re]
-  ring
-
-theorem su2_inv_inv (q : SU2) : q.inv.inv = q := by
-  ext <;> simp [SU2.inv]
 
 def invCorrSlab1 (W1 : PartW1 → SU2) : PartW0 → SU2 :=
   fun e => (W1 (slab0ToSlab1 e)).inv
@@ -4330,7 +3494,6 @@ theorem partsToLink_temporal1
     omega
   have hw1 : slabPred 1 (x, ⟨0, by decide⟩) := ⟨hx, rfl⟩
   rw [dif_neg h0, dif_neg h1, dif_neg hw0, dif_pos hw1]
-
 
 theorem su2_re_slab1_eq_slab0_inv (a b c d : SU2) :
     ((a.mul b).mul (c.inv.mul d.inv)).re =
@@ -4444,7 +3607,6 @@ theorem slab1Action_eq_slab0_inv
   have ht := temporalSlabAction_slab0_inv_eq_slab1 U0 U1 W1
   linarith
 
-
 def sphereInv (x : sphere (0 : E4) 1) : sphere (0 : E4) 1 :=
   ⟨WithLp.toLp 2 ![x.1 0, -x.1 1, -x.1 2, -x.1 3], by
     rw [mem_sphere_zero_iff_norm]
@@ -4459,7 +3621,6 @@ def sphereInv (x : sphere (0 : E4) 1) : sphere (0 : E4) 1 :=
       linarith
     have hnonneg : 0 ≤ ‖(WithLp.toLp 2 ![x.1 0, -x.1 1, -x.1 2, -x.1 3] : E4)‖ := norm_nonneg _
     nlinarith⟩
-
 
 def e4InvFun (v : E4) : E4 :=
   WithLp.toLp 2 ![v 0, -v 1, -v 2, -v 3]
@@ -4492,9 +3653,6 @@ noncomputable def e4Inv : E4 ≃ₗᵢ[ℝ] E4 where
   map_add' := e4InvFun_add
   map_smul' := e4InvFun_smul
   norm_map' := e4InvFun_norm
-
-theorem sphereInv_val (x : sphere (0 : E4) 1) : (sphereInv x).1 = e4InvFun x.1 := rfl
-
 
 theorem continuous_e4InvFun : Continuous e4InvFun := by
   unfold e4InvFun
@@ -4592,7 +3750,6 @@ theorem su2Prob_map_inv : Measure.map su2Inv su2Prob = su2Prob := by
   unfold su2Prob
   rw [Measure.map_smul _ continuous_su2Inv.measurable.aemeasurable, su2Haar_map_inv]
 
-
 def invertPartW0 (W0 : PartW0 → SU2) : PartW0 → SU2 :=
   fun e => (W0 e).inv
 
@@ -4610,9 +3767,6 @@ theorem measurePreserving_invertPartW0 :
     unfold invertPartW0
     exact measurable_pi_iff.mpr fun e =>
       continuous_su2Inv.measurable.comp (measurable_pi_apply e), hmap⟩
-
-def invCorrSlab1Map : (PartW1 → SU2) → (PartW0 → SU2) :=
-  invCorrSlab1
 
 theorem invCorrSlab1_eq_comp (W1 : PartW1 → SU2) :
     invCorrSlab1 W1 = invertPartW0 (shiftSlab1 W1) := by
@@ -4648,7 +3802,6 @@ theorem transferKernel1_eq_transferKernel (β : ℝ)
     exact slab1Kernel_eq_inv_slabKernel β U0 U1 W1
   · exact (continuous_slabKernel β U0 U1).aestronglyMeasurable
 
-
 theorem oddTransferKernel_flip (β : ℝ)
     (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
     oddTransferKernel β (flipPart0 U0) U1 = - oddTransferKernel β U0 U1 := by
@@ -4662,13 +3815,6 @@ theorem evenTransferKernel_flip (β : ℝ)
   unfold evenTransferKernel
   rw [flipPart0_involutive]
   ring
-
-theorem transferKernel_eq_even_add_odd' (β : ℝ)
-    (U0 : Part0 → SU2) (U1 : Part1 → SU2) :
-    transferKernel β U0 U1 =
-      evenTransferKernel β U0 U1 + oddTransferKernel β U0 U1 :=
-  transferKernel_eq_even_add_odd β U0 U1
-
 
 def flipPair (p : (Part0 → SU2) × (Part1 → SU2)) :
     (Part0 → SU2) × (Part1 → SU2) :=
@@ -4746,7 +3892,6 @@ theorem oddSectorContribution_eq_square (β : ℝ) :
     linarith
   rw [hzero, zero_add]
 
-
 instance : Measure.IsOpenPosMeasure partHaar0 := by
   unfold partHaar0
   infer_instance
@@ -4775,8 +3920,6 @@ theorem oddSectorContribution_pos (β : ℝ) (hβ : 0 < β) :
     (x := (oneSlice0, oneSlice1)) hcont hint (fun p => sq_nonneg _) ?_
   have hpos := oddTransferKernel_identity_pos β hβ
   exact pow_ne_zero 2 (ne_of_gt hpos)
-
-
 
 /-- Periodic Gibbs measure on the product configuration space.
     The link-configuration space carries the top measurable space, so the
@@ -4859,7 +4002,6 @@ theorem periodicPartitionPi_pos (β : ℝ) (hβ : 0 ≤ β) :
   have hpos : 0 < exp (-β * (2 * (plaqCount 2 : ℝ))) := exp_pos _
   linarith
 
-
 theorem measurable_boltzmannPlus_pi_nnreal (β : ℝ) :
     Measurable (fun U : PiConfig 2 =>
       Real.toNNReal (boltzmannPlus (by decide : 0 < 2) β (piToLink U))) :=
@@ -4928,7 +4070,6 @@ theorem twistedPartitionPi_lt_periodic (β : ℝ) (hβ : 0 < β) :
   have hodd := oddSectorContribution_pos β hβ
   rw [oddSectorContribution_eq_half_diff] at hodd
   linarith
-
 
 theorem periodicGibbsPi_isProbability (β : ℝ) (hβ : 0 ≤ β) :
     IsProbabilityMeasure (periodicGibbsPi β) := by
@@ -5023,7 +4164,6 @@ theorem landing_closed_pi
   have hpos := deltaFPi_pos (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) hβ
   exact ⟨hpos, deltaFPi_le_eight_beta _ (le_of_lt hβ),
     microMass_pos_of_deltaF_pos hpos⟩
-
 
 /-- 开头的官方原题，接到已经证明的落点。
     官方要求存在一个非平凡理论，并且有质量隙 Δ > 0。

@@ -1,11 +1,4 @@
-import YMNative.TransferOddSector
-
-namespace YMNative
-namespace OfficialOriginalProblem
-
-open TransferOddSector
-
-/-!
+/-
   官方原题，放在开头。
 
   Jaffe–Witten 官方题面：对紧单规范群 G，证明 R^4 上存在一个非平凡的
@@ -17,6 +10,13 @@ open TransferOddSector
   尺度都有效，即每一个 L_phys > 0 上 0 < μ^{SU(2)} < +∞。
   把这句放在推导出来的位置，就闭合到开头的官方原题。
 -/
+
+import YMNative.TransferOddSector
+
+namespace YMNative
+namespace OfficialOriginalProblem
+
+open TransferOddSector
 
 /-- 官方原题放在开头。
     官方原词是存在一个非平凡理论，并且有质量隙 Δ > 0。

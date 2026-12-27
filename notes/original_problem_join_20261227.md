@@ -2,7 +2,7 @@
 
 作者：Eaden Xu
 
-接着 `cutoff_dichotomy_joined_20261227.md`。不另给新构造。不看 Lean。不把一环渐近代进有限的 \(\beta_{\mathrm{eff}}\)。不把邻域或阻塞后是否仍是 Wilson 另立成一步。
+不另给新构造。不看 Lean。不把一环渐近代进有限的 \(\beta_{\mathrm{eff}}\)。不把邻域或阻塞后是否仍是 Wilson 另立成一步。
 
 原题要证明的事：群被拉开后，由拓扑关系生出一点微质量，并且任何正物理尺度都有效。即每一个 \(L_{\mathrm{phys}}>0\) 上
 

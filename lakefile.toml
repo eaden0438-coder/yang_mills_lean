@@ -5,8 +5,7 @@ defaultTargets = ["YMNative"]
 [[lean_lib]]
 name = "YMNative"
 
-# Mathlib (v4.37.0-rc1, rev 31ce06ea) is used only by YMNative/BlockPushforwardInvariance.lean
-# for Real.exp and the finite Jensen inequality. The pre-existing modules remain pure Lean 4.
+# Mathlib v4.37.0-rc1.
 allowNonModules = true
 
 [[require]]
