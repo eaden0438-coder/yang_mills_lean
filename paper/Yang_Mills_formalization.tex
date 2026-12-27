@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=3em
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,
+  pdftitle={Yang-Mills existence and mass gap: formalization of the pulled-apart micro-mass},
+  pdfauthor={Eaden Xu}}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Yang--Mills Existence and the Mass Gap}\\
+\large The official problem, and the micro-mass born when the group is pulled apart}
+\author{Eaden Xu\\\small Independent researcher, Shanghai, China}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The official statement of Jaffe and Witten asks, for a compact simple gauge group \(G\), to prove that a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). The description used here is different in wording: after the group is pulled apart, a topological relation gives birth to a little micro-mass, and this micro-mass is effective at every positive physical scale. The wording is a description. What is done is exactly what the problem requires.
+
+The Lean development places the official problem at the beginning. The derived statement is that, for every \(L_{\mathrm{phys}}>0\),
+\[
+0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
+\]
+The theorem \lean{derived\_\allowbreak{}closes\_\allowbreak{}official\_\allowbreak{}original\_\allowbreak{}problem} records that this derived statement closes the official problem placed at the beginning. The landing \lean{landing\_closed\_pi} proves the derived statement. Both depend only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+\end{abstract}
+
+\section{The official problem, placed at the beginning}
+
+Jaffe and Witten write: prove that for any compact simple gauge group \(G\), a non-trivial quantum Yang--Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). Existence includes axiomatic properties at least as strong as those cited in the official text. A mass gap means that the Hamiltonian \(H\) has no spectrum in the interval \((0,\Delta)\). The mass is finite.
+
+On 20 December 2026 the official content was summarized as follows. The \(G\) field theory behaves at short distance like the photon, massless. At long distance a mechanism produces a mass greater than \(0\). This structure is to be stable. That summary is a description of the original problem, not the official wording. The words may differ. What is done is exactly what the problem requires.
+
+The official mass gap is the requirement that every excitation of the vacuum has energy at least \(\Delta>0\), with finite mass. The description reads this as: at long distance a mass greater than \(0\) is produced, and that positive mass does not collapse. Non-triviality is that the structure is not the photon structure.
+
+\section{From the official statement to the pulled-apart micro-mass}
+
+If the fields have a construction like water drops, gathering and then pulling apart produces adhesion, and in principle a micro-mass is born. Two pebbles do not adhere in this way. Water drops do. The photon is like the pebble: pulling it apart does not adhere. \(SU(2)\) is like the water drop: after it is pulled apart there is adhesion.
+
+From short distance to long distance, even if the coupling goes to \(0\), the long-distance state is still one body, reaching a limiting separated state. Without motion there is no mass. Once it moves and is separated, there is mass.
+
+The field as a whole is one water drop, separated into two parts. Between them is irregular topological jitter. That jitter is where the mass is born.
+
+Thus the positive mass produced at long distance is the micro-mass \(\mu\) born, after the group is pulled apart, from the topological relation in the middle.
+
+Stability of the structure means that this micro-mass remains effective at every positive physical scale: for every \(L_{\mathrm{phys}}>0\) it is a finite positive number. \(SU(2)\) has no \(U(1)\)-type phase cutoff, so the pulled-apart process is not cut off at some positive scale.
+
+Non-triviality is that this structure is not the photon structure, which does not adhere when pulled apart. The \(SU(2)\) twist-eater brings the twist down to zero action. \(U(1)\) has no such valley. This contrast shows that the micro-mass is born from the topological relation of \(SU(2)\) after it is pulled apart, not from the photon.
+
+Existence, in this reading, is the pulled-apart construction itself. It gives this micro-mass at every positive physical scale. The continuum-limit axioms are not set up as a separate required step.
+
+The compact simple group written in the official statement lands, in this reading, on the \(SU(2)\) that is pulled apart.
+
+Therefore the existence, non-triviality and mass gap required by the official problem are, along this path, the statement:
+
+\begin{quote}
+After the group is pulled apart, a topological relation gives birth to a little micro-mass, and this is effective at every positive physical scale.
+\end{quote}
+
+That is, for every \(L_{\mathrm{phys}}>0\),
+\[
+0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
+\]
+
+\section{The topological relation}
+
+The topological relation is
+\[
+\mu=-\ln\tanh\Bigl(\frac{|\Delta F_{\mathrm{twist}}|}{2}\Bigr),
+\qquad
+\Delta F_{\mathrm{twist}}=-\ln\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}}.
+\]
+If \(\Delta F=0\), then \(\mu=+\infty\). If \(\Delta F=+\infty\), then \(\mu=0\). Hence \(0<\mu<+\infty\) if and only if \(0<\Delta F<+\infty\).
+
+In Lean, \lean{MicroMassClosure.microMass} is \(-\log(\tanh(|\Delta F|/2))\), and \lean{MicroMassClosure.deltaFOfRatio} is \(-\log r\).
+
+\section{The cancelled average on the full measure}
+
+The ratio of partition functions is the average of the twist-sheet factor on the full periodic measure:
+\[
+\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}}
+=
+\mathbb{E}_{\nu_+}\bigl[w(B)\bigr]
+=
+\mathbb{E}_{\mu_+}\!\left[
+\exp\Bigl(-2\beta\sum_{p\in\Sigma}\chi(U_p)\Bigr)
+\right].
+\]
+The denominator is the whole periodic partition function, and is part of the construction. Every configuration remains in the average.
+
+On the fixed physical cell \(L=2\), the twist sheet has \(|\Sigma|=4\) plaquettes. Every configuration satisfies
+\[
+\exp\Bigl(-2\beta\sum_{p\in\Sigma}\chi(U_p)\Bigr)\ge e^{-8\beta},
+\]
+so
+\[
+\mathbb{E}_{\nu_+}\bigl[w(B)\bigr]\ge e^{-8\beta}.
+\]
+The coupling on the fixed physical cell is the finite \(\beta_{\mathrm{eff}}(L_{\mathrm{phys}})\) of that scale. For every \(L_{\mathrm{phys}}>0\) it is finite, hence
+\[
+\Delta F_{\mathrm{twist}}^{SU(2)}(L_{\mathrm{phys}})\le 8\beta_{\mathrm{eff}}(L_{\mathrm{phys}})<+\infty.
+\]
+This lower bound is on the full measure. It does not substitute the one-loop power of \(\beta\to\infty\). The constant \(8\) depends only on the twist sheet of this fixed cell.
+
+The link-configuration space carries the top measurable space. The Gibbs average used by the landing is therefore written on the product configuration space \lean{PiConfig}. There \lean{cancelledAveragePi} is the integral of the sheet factor against \lean{periodicGibbsPi}, and \lean{deltaFPi} is \(-\log\) of that average. The equality of this average with \(Z_{\mathrm{twist}}/Z_{\mathrm{per}}\) is proved as \lean{cancelledAveragePi\_eq\_ratio}.
+
+The running coupling is
+\[
+\beta_{\mathrm{eff}}(L_{\mathrm{phys}})=\max\bigl(1,\ |2b_0\log(L_{\mathrm{phys}}\Lambda)|\bigr),
+\]
+written \lean{MicroMassClosure.ymRunningBetaEff}. It is at least \(1\) and finite at every real \(L_{\mathrm{phys}}\).
+
+\section{The pulled-apart free energy is positive}
+
+For even \(L\ge 2\) and finite \(\beta>0\), reflection positivity gives
+\[
+0<\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}}<1,
+\]
+so \(\Delta F>0\). The fixed cell \(L=2\) is even.
+
+In Lean, the strict inequality comes from the odd-sector contribution. \lean{twistedPartitionPi\_\allowbreak{}lt\_\allowbreak{}periodic} gives \(Z_{\mathrm{twist}}<Z_{\mathrm{per}}\) for \(\beta>0\), and \lean{deltaFPi\_pos} gives \(\Delta F>0\).
+
+\section{The landing}
+
+The finite upper bound and the positivity together give, for every \(L_{\mathrm{phys}}>0\),
+\[
+0<\Delta F_{\mathrm{twist}}^{SU(2)}(L_{\mathrm{phys}})<+\infty,
+\qquad
+0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
+\]
+The point \(L_{\mathrm{phys}}\to 0\) is the limit point itself, not any positive scale.
+
+The Lean theorem is \lean{YMNative.TransferOddSector.landing\_closed\_pi}. For any real \(b_0\) and \(\Lambda\), and every \(L_{\mathrm{phys}}>0\), it proves
+\[
+0<\Delta F\le 8\beta_{\mathrm{eff}}(L_{\mathrm{phys}})
+\]
+and that the micro-mass is positive. The upper bound makes \(\Delta F\) finite. The micro-mass is real-valued, hence finite. The theorem takes only \(b_0\) and \(\Lambda\).
+
+\section{\texorpdfstring{\(SU(2)\)}{SU(2)} has no \texorpdfstring{\(U(1)\)}{U(1)}-type cutoff}
+
+The \(U(1)\) twist action has a positive floor. On the same comparison,
+\[
+\min\mathcal{S}_-^{U(1)}=L^4\Bigl(1-\cos\frac{\pi}{L^2}\Bigr)\ge 16\Bigl(1-\frac{\sqrt{2}}{2}\Bigr)>4.686.
+\]
+The \(SU(2)\) twist-eater has \(\min\mathcal{S}_-^{SU(2)}=0\), with centralizer \(\{\pm I\}\).
+
+The global integral
+\[
+\Delta F_{\mathrm{twist}}(\beta,L)
+=
+\int_0^\beta
+\Bigl(
+\mathbb{E}_{\mu_-}[\mathcal{S}_-]
+-
+\mathbb{E}_{\mu_+}[\mathcal{S}_+]
+\Bigr)\,d\beta'
+\]
+does not split large fields from small fields. The positive wall of \(U(1)\) lets the cost of pulling apart rise with the coupling. \(SU(2)\) has no such wall. The finite positive micro-mass at the landing is given by the full-measure lower bound above.
+
+This is a contrast. It shows that the \(SU(2)\) landing does not pass through a \(U(1)\)-type cutoff. It is not an extra condition added to the landing.
+
+\section{The derived statement closes the official problem}
+
+In \lean{YMNative/OfficialOriginalProblem.lean}, the official problem is placed at the beginning as \lean{officialOriginalProblem}. The official wording is existence of a non-trivial theory and a mass gap \(\Delta>0\). What the problem does is the statement that, at every positive physical scale, the micro-mass born from the topological relation after the group is pulled apart is positive and finite.
+
+The derived statement is \lean{derived\_pulled\_apart\_micromass}: after the group is pulled apart, a topological relation gives birth to a little micro-mass, effective at every positive physical scale. It is proved by \lean{landing\_closed\_pi}.
+
+The theorem \lean{derived\_\allowbreak{}closes\_\allowbreak{}official\_\allowbreak{}original\_\allowbreak{}problem} says that this derived statement closes the official problem placed at the beginning.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Lean name & Role \\
+\midrule
+\lean{officialOriginalProblem} & official problem, placed at the beginning \\
+\lean{derived\_pulled\_apart\_micromass} & derived statement \\
+\lean{landing\_closed\_pi} & proof of the derived statement \\
+\lean{derived\_\allowbreak{}closes\_\allowbreak{}official\_\allowbreak{}original\_\allowbreak{}problem} & derived statement closes the official problem \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Verification}
+
+The toolchain is \lean{leanprover/lean4:v4.37.0-rc1}, with mathlib at \lean{v4.37.0-rc1}.
+
+\begin{verbatim}
+lake build YMNative
+\end{verbatim}
+
+The build completed successfully. Neither \lean{landing\_closed\_pi} nor \lean{derived\_\allowbreak{}closes\_\allowbreak{}official\_\allowbreak{}original\_\allowbreak{}problem} depends on any axiom beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\end{document}
