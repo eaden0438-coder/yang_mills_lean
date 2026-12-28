@@ -1,4 +1,21 @@
 /-
+  The official problem, placed at the beginning.
+
+  Yang–Mills Existence and Mass Gap. Prove that for any compact simple gauge
+  group G, a non-trivial quantum Yang–Mills theory exists on R^4 and has a mass gap
+  ∆ > 0. Existence includes establishing axiomatic properties at least as strong as
+  those cited in [45, 35].
+
+  A quantum field theory has a mass gap ∆ if H has no spectrum in the interval
+  (0, ∆) for some ∆ > 0. The supremum of such ∆ is the mass m, and we require
+  m < ∞.
+
+  The written original problem: after the group is pulled apart, a topological
+  relation gives birth to a little micro-mass, and this is effective at every positive
+  physical scale. For every L_phys > 0,
+
+    0 < μ^{SU(2)}(L_phys) < +∞.
+
   官方原题，放在开头。
 
   Jaffe–Witten 官方题面：对紧单规范群 G，证明 R^4 上存在一个非平凡的
