@@ -55,25 +55,40 @@ theorem microMass_pos_of_abs_pos {ΔF : ℝ} (h : 0 < |ΔF|) :
     (log_neg_iff hpos).mpr hlt
   linarith
 
-/-- **Running coupling used in the construction.**
-    β_eff(L) = max{1, 2 b₀ |log(L Λ)|}.
-    Purpose: every L_phys > 0 gives a finite real ≥ 1. Lemma B only needs that
-    finiteness; this is the construction's running-coupling input, not a new
-    open problem about proving asymptotic freedom from scratch. -/
+/-- **UV one-loop asymptotic-freedom running coupling** (no artificial max 1 floor):
+    β_eff^{UV}(L) = -2 b₀ log(L Λ), strictly positive for 0 < b₀, 0 < Λ, 0 < L, L Λ < 1. -/
+noncomputable def ymAsymptoticBetaEff (b0 Λ Lphys : ℝ) : ℝ :=
+  -2 * b0 * log (Lphys * Λ)
+
+theorem ymAsymptoticBetaEff_pos {b0 Λ Lphys : ℝ}
+    (hb0 : 0 < b0) (hΛ : 0 < Λ) (hL : 0 < Lphys) (huv : Lphys * Λ < 1) :
+    0 < ymAsymptoticBetaEff b0 Λ Lphys := by
+  unfold ymAsymptoticBetaEff
+  have hlog : log (Lphys * Λ) < 0 := (log_neg_iff (mul_pos hL hΛ)).mpr huv
+  nlinarith
+
+/-- **Smooth all-scale positive running coupling** (no artificial max 1 floor):
+    β_eff(L) = 2 b₀ log(1 + 1 / (L Λ)).
+    Matches -2 b₀ log(L Λ) in the UV (L → 0+) and is genuinely strictly positive
+    for every L_phys > 0 when b₀ > 0 and Λ > 0. -/
 noncomputable def ymRunningBetaEff (b0 Λ Lphys : ℝ) : ℝ :=
-  max 1 |2 * b0 * log (Lphys * Λ)|
+  2 * b0 * log (1 + 1 / (Lphys * Λ))
 
-/-- The running-coupling formula yields `FiniteBetaEff`.
-    Purpose: replace an abstract finiteness hypothesis by the explicit formula
-    already used in the construction. -/
-theorem ymRunningBetaEff_ge_one (b0 Λ Lphys : ℝ) :
-    1 ≤ ymRunningBetaEff b0 Λ Lphys :=
-  le_max_left _ _
+theorem ymRunningBetaEff_pos {b0 Λ Lphys : ℝ}
+    (hb0 : 0 < b0) (hΛ : 0 < Λ) (hL : 0 < Lphys) :
+    0 < ymRunningBetaEff b0 Λ Lphys := by
+  unfold ymRunningBetaEff
+  have hinv : 0 < 1 / (Lphys * Λ) := one_div_pos.mpr (mul_pos hL hΛ)
+  have hlog : 0 < log (1 + 1 / (Lphys * Λ)) := log_pos (by linarith)
+  nlinarith
 
-/-- **Finite β_eff at every positive physical scale.**
-    Purpose: every positive scale sits at a finite β where Lemma B applies. -/
-structure FiniteBetaEff (β_eff : ℝ → ℝ) : Prop where
-  ge_one : ∀ Lphys : ℝ, 0 < Lphys → 1 ≤ β_eff Lphys
+/-- **Positive finite effective coupling at every positive physical scale.** -/
+structure PositiveFiniteBetaEff (β_eff : ℝ → ℝ) : Prop where
+  pos : ∀ Lphys : ℝ, 0 < Lphys → 0 < β_eff Lphys
+
+theorem ymRunningBetaEff_positiveFinite {b0 Λ : ℝ} (hb0 : 0 < b0) (hΛ : 0 < Λ) :
+    PositiveFiniteBetaEff (ymRunningBetaEff b0 Λ) where
+  pos := fun _ hL => ymRunningBetaEff_pos hb0 hΛ hL
 
 end MicroMassClosure
 end YMNative

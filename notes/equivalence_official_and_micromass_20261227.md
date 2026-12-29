@@ -1,26 +1,26 @@
-# 官方原题与拉开后微质量的等价推导（2026-12-27）
+# Equivalence between the official original problem and the pulled-apart micro-mass (2026-12-27)
 
-作者：Eaden Xu
+Author: Eaden Xu
 
-这段推导把官方原题和推导出来的句子写成两个命题，再逐步证明二者完全等价。证明不停留在描述上。
+This derivation writes the official original problem and the derived statement as two propositions and then proves step by step that they are fully equivalent. The proof goes beyond a mere description.
 
-## 1. 两个命题
+## 1. The two propositions
 
-官方原题：对紧单规范群 \(G\)，证明 \(\mathbb{R}^4\) 上存在一个非平凡的量子杨–米尔斯理论，并且它有质量隙 \(\Delta>0\)。质量隙指哈密顿量在区间 \((0,\Delta)\) 上没有谱，并且质量有限。
+The official original problem: for a compact simple gauge group \(G\), prove that a non-trivial quantum Yang–Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). A mass gap means that the Hamiltonian has no spectrum in the interval \((0,\Delta)\) and that the mass is finite.
 
-把这三件事分开写：
+Write these three requirements separately:
 
-1. 存在。
-2. 非平凡。
-3. 质量隙 \(\Delta>0\)，并且质量有限。
+1. Existence.
+2. Non-triviality.
+3. A mass gap \(\Delta>0\), with finite mass.
 
-推导出来的句子：群被拉开后，由拓扑关系生出一点微质量，并且任何正物理尺度都有效。即每一个 \(L_{\mathrm{phys}}>0\) 上
+The derived statement: after the group is pulled apart, a topological relation gives birth to a little micro-mass, and this is effective at every positive physical scale. That is, for every \(L_{\mathrm{phys}}>0\),
 
 \[
 0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
 \]
 
-拓扑关系是
+The topological relation is
 
 \[
 \mu=-\ln\tanh\Bigl(\frac{|\Delta F_{\mathrm{twist}}|}{2}\Bigr),
@@ -28,23 +28,23 @@
 \Delta F_{\mathrm{twist}}=-\ln\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}}.
 \]
 
-## 2. 微质量与拉开自由能
+## 2. The micro-mass and the free energy of pulling apart
 
-\(\Delta F=0\) 时 \(\mu=+\infty\)。\(\Delta F=+\infty\) 时 \(\mu=0\)。
+If \(\Delta F=0\), then \(\mu=+\infty\). If \(\Delta F=+\infty\), then \(\mu=0\).
 
-若 \(0<\Delta F<+\infty\)，则 \(0<\tanh(|\Delta F|/2)<1\)，所以
+If \(0<\Delta F<+\infty\), then \(0<\tanh(|\Delta F|/2)<1\), so
 
 \[
 0<\mu<+\infty.
 \]
 
-反过来，若 \(0<\mu<+\infty\)，则 \(\tanh(|\Delta F|/2)\) 既不为 \(0\) 也不为 \(1\)，所以
+Conversely, if \(0<\mu<+\infty\), then \(\tanh(|\Delta F|/2)\) is neither \(0\) nor \(1\), so
 
 \[
 0<\Delta F<+\infty.
 \]
 
-因此
+Therefore,
 
 \[
 0<\mu<+\infty
@@ -52,29 +52,29 @@
 0<\Delta F<+\infty.
 \]
 
-Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性由上界写出：每一个 \(L_{\mathrm{phys}}>0\) 上
+In Lean, both \(\Delta F\) and \(\mu\) are real numbers, and real numbers are themselves finite. Finiteness is expressed by an upper bound: for every \(L_{\mathrm{phys}}>0\),
 
 \[
 \Delta F_{\mathrm{twist}}^{SU(2)}(L_{\mathrm{phys}})\le 8\beta_{\mathrm{eff}}(L_{\mathrm{phys}})<+\infty.
 \]
 
-\(\Delta F>0\) 给出 \(\mu<+\infty\)。这个上界给出 \(\Delta F<+\infty\)，从而 \(\mu>0\)。
+\(\Delta F>0\) gives \(\mu<+\infty\). This upper bound gives \(\Delta F<+\infty\), and hence \(\mu>0\).
 
-## 3. 左边怎样写出官方原题
+## 3. How the left-hand side expresses the official original problem
 
-左边不再用 `deltaFPi` 和 `microMass`。
+The left-hand side no longer uses `deltaFPi` and `microMass`.
 
-存在。每一个正物理尺度上，周期配分函数和扭转配分函数都为正：
+Existence. At every positive physical scale, both the periodic partition function and the twisted partition function are positive:
 
 \[
 0<Z_{\mathrm{per}},\qquad 0<Z_{\mathrm{twist}}.
 \]
 
-这两个配分函数为正，拉开后的构造在该尺度上存在。
+The positivity of these two partition functions means that the pulled-apart construction exists at that scale.
 
-非平凡。\(SU(2)\) 的 twist-eater 扭转作用量为 \(0\)，\(U(1)\) 的扭转下界大于 \(4.686\)。
+Non-triviality. The twisted action of the \(SU(2)\) twist-eater is \(0\), and the lower bound on the twisted action for \(U(1)\) is greater than \(4.686\).
 
-正的有限质量隙。官方长距离质量由这两个配分函数之比给出：
+A positive finite mass gap. The official long-distance mass is given by the ratio of these two partition functions:
 
 \[
 \Delta
@@ -84,61 +84,49 @@ Lean 里 \(\Delta F\) 和 \(\mu\) 都是实数，实数本身有限。有限性�
 \Bigr).
 \]
 
-每一个正物理尺度上 \(0<\Delta\)。\(\Delta\) 是实数，所以有限。
+At every positive physical scale, \(0<\Delta\). Since \(\Delta\) is a real number, it is finite.
 
-这个 \(\Delta\) 与微质量相等。因为
+This \(\Delta\) equals the micro-mass, because
 
 \[
 \Delta F_{\mathrm{twist}}=-\ln\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}},
 \]
 
-所以
+and therefore
 
 \[
 \Delta=\mu.
 \]
 
-Lean 里这条等式是 `officialMass_eq_microMass`。
+In Lean, this equality is `officialMass_eq_microMass`.
 
-## 4. 从官方原题到微质量句子
+## 4. From the official original problem to the micro-mass statement
 
-存在。官方要求理论存在。存在就是拉开后的构造本身。这个构造在每一个正物理尺度上给出拉开自由能，并且
+Existence. The official problem requires the theory to exist. Existence means the pulled-apart construction itself. At every positive physical scale, this construction gives the free energy of pulling apart, and
 
 \[
 0<\Delta F\le 8\beta_{\mathrm{eff}}<+\infty.
 \]
 
-非平凡。官方要求理论非平凡，即不是光子那种结构。光子像石子，拉开不黏连。\(SU(2)\) 像水滴，拉开后有黏连。\(SU(2)\) 的 twist-eater 满足
+Non-triviality. The official problem requires the theory to be non-trivial, meaning that its structure is not that of a photon. The photon is like a pebble: pulling it apart produces no adhesion. \(SU(2)\) is like a water drop: pulling it apart produces adhesion. The \(SU(2)\) twist-eater satisfies
 
 \[
 \min\mathcal{S}_-^{SU(2)}=0,
 \]
 
-\(U(1)\) 的扭转下界满足
+and the lower bound on the \(U(1)\) twisted action satisfies
 
 \[
 \min\mathcal{S}_-^{U(1)}\ge 16\Bigl(1-\frac{\sqrt{2}}{2}\Bigr)>4.686.
 \]
 
-所以生出微质量的是 \(SU(2)\) 被拉开后的拓扑关系，不是光子。官方写的紧单群，就是被拉开的 \(SU(2)\)。
+Thus, the micro-mass is produced by the topological relation of \(SU(2)\) after it is pulled apart, not by a photon. The compact simple group in the official statement is the \(SU(2)\) that is pulled apart.
 
-质量隙为正且质量有限。官方的质量隙是：真空的每个激发能量至少是 \(\Delta>0\)，并且 \(m<\infty\)。长距离生出的那一点大于 \(0\) 的质量，就是群被拉开后由拓扑关系生出的微质量 \(\mu\)。质量为正且有限，就是 \(0<\mu<+\infty\)。由第 2 节，这等价于 \(0<\Delta F<+\infty\)。
+A positive mass gap and finite mass. The official mass gap means that every excitation of the vacuum has energy at least \(\Delta>0\), and that \(m<\infty\). The small mass greater than \(0\) produced at long distances is the micro-mass \(\mu\) produced by the topological relation after the group is pulled apart. For the mass to be positive and finite means that \(0<\mu<+\infty\). By Section 2, this is equivalent to \(0<\Delta F<+\infty\).
 
-结构稳定。这一点微质量在任何正物理尺度都有效，就是每一个 \(L_{\mathrm{phys}}>0\) 上 \(0<\mu<+\infty\)。\(SU(2)\) 没有 \(U(1)\) 型相切断，拉开的过程不会在某个正尺度被切断。
+Stability of the structure. This micro-mass being effective at every positive physical scale means that \(0<\mu<+\infty\) for every \(L_{\mathrm{phys}}>0\). \(SU(2)\) has no \(U(1)\)-type phase cutoff, so the process of pulling apart is not cut off at any positive scale.
 
-因此，官方原题的存在、非平凡、正的有限质量隙，给出每一个 \(L_{\mathrm{phys}}>0\) 上
-
-\[
-0<\Delta F\le 8\beta_{\mathrm{eff}},
-\qquad
-0<\mu.
-\]
-
-这就是推导出来的句子。
-
-## 5. 从微质量句子到官方原题
-
-设每一个 \(L_{\mathrm{phys}}>0\) 上
+Therefore, existence, non-triviality, and a positive finite mass gap in the official original problem give, for every \(L_{\mathrm{phys}}>0\),
 
 \[
 0<\Delta F\le 8\beta_{\mathrm{eff}},
@@ -146,28 +134,40 @@ Lean 里这条等式是 `officialMass_eq_microMass`。
 0<\mu.
 \]
 
-存在。拉开后的构造在每一个正物理尺度上给出这个为正且有限的拉开自由能。存在就是这个构造本身。
+This is the derived statement.
 
-非平凡。\(SU(2)\) 的扭转作用量为 \(0\)，\(U(1)\) 的下界大于 \(4.686\)。这个结构不是光子。
+## 5. From the micro-mass statement to the official original problem
 
-质量隙为正且质量有限。\(0<\mu\)，并且 \(\Delta F>0\) 给出 \(\mu<+\infty\)。由第 2 节，\(0<\mu<+\infty\)。长距离生出的正的有限质量就是这个微质量，所以质量隙 \(\Delta>0\) 且 \(m<\infty\)。
-
-每一个正物理尺度都有这一点，所以这个结构稳定。
-
-因此，推导出来的句子给出官方原题的存在、非平凡、正的有限质量隙。
-
-## 6. 等价
-
-第 4 节从官方原题得到微质量句子。第 5 节从微质量句子得到官方原题。所以
+Suppose that for every \(L_{\mathrm{phys}}>0\),
 
 \[
-\text{官方原题}
+0<\Delta F\le 8\beta_{\mathrm{eff}},
+\qquad
+0<\mu.
+\]
+
+Existence. At every positive physical scale, the pulled-apart construction gives this positive and finite free energy of pulling apart. Existence means this construction itself.
+
+Non-triviality. The twisted action of \(SU(2)\) is \(0\), and the lower bound for \(U(1)\) is greater than \(4.686\). This structure is not a photon.
+
+A positive mass gap and finite mass. We have \(0<\mu\), and \(\Delta F>0\) gives \(\mu<+\infty\). By Section 2, \(0<\mu<+\infty\). The positive finite mass produced at long distances is this micro-mass, so the mass gap satisfies \(\Delta>0\) and \(m<\infty\).
+
+This holds at every positive physical scale, so the structure is stable.
+
+Therefore, the derived statement yields existence, non-triviality, and a positive finite mass gap for the official original problem.
+
+## 6. Equivalence
+
+Section 4 derives the micro-mass statement from the official original problem. Section 5 derives the official original problem from the micro-mass statement. Hence,
+
+\[
+\text{official original problem}
 \quad\Longleftrightarrow\quad
-\text{每一个 }L_{\mathrm{phys}}>0\text{ 上 }0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
+\text{for every }L_{\mathrm{phys}}>0,\quad 0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
 \]
 
-Lean 里的对应定理是 `description_equiv_official_original_problem`。左边的存在是两个配分函数为正，左边的正的有限质量隙是 `officialMass` 为正。`officialMass_eq_microMass` 证明这个官方长距离质量等于微质量。两个方向分别是 `official_original_problem_implies_derived` 和 `derived_implies_official_original_problem`。
+The corresponding Lean theorem is `description_equiv_official_original_problem`. On the left-hand side, existence means that the two partition functions are positive, and the positive finite mass gap means that `officialMass` is positive. The theorem `officialMass_eq_microMass` proves that this official long-distance mass equals the micro-mass. The two directions are `official_original_problem_implies_derived` and `derived_implies_official_original_problem`, respectively.
 
-微质量句子已经由 `landing_closed_pi` 证完。等价定理把这句接到开头的官方原题，得到 `derived_closes_official_original_problem`。
+The micro-mass statement has already been proved by `landing_closed_pi`. The equivalence theorem joins this statement to the official original problem at the beginning, yielding `derived_closes_official_original_problem`.
 
-连续极限公理不另立成必须步骤。\(L_{\mathrm{phys}}\to 0\) 是极限点本身，不是任何一个正尺度。
+The continuum-limit axioms are not introduced as a separate required step. The point \(L_{\mathrm{phys}}\to 0\) is the limit point itself, not any positive scale.

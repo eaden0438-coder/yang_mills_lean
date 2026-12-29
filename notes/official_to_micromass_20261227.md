@@ -1,56 +1,56 @@
-# 从官方题面推到拉开后的微质量（2026-12-27）
+# From the official statement to the pulled-apart micro-mass (2026-12-27)
 
-作者：Eaden Xu
+Author: Eaden Xu
 
-方向是从官方题面推到这句话：群被拉开后，由拓扑关系生出一点微质量，并且任何正物理尺度都有效。这句话的证明已经完成。不把连续极限公理另立成必须步骤。不重开已经完成的数学闭合。
+The direction is from the official problem statement to the following statement: after the group is pulled apart, a topological relation gives birth to a little micro-mass, and this is effective at every positive physical scale. The proof of this statement is complete. The continuum-limit axioms are not introduced as a separate required step. The completed mathematical closure is not reopened.
 
-## 1. 官方题面
+## 1. The official problem statement
 
-Jaffe–Witten 写的是：对紧单规范群 \(G\)，证明 \(\mathbb{R}^4\) 上存在一个非平凡的量子杨–米尔斯理论，并且它有质量隙 \(\Delta>0\)。质量隙指哈密顿量在真空之上、\(\Delta\) 之下没有谱。存在性包括文中所引的公理性质，并且理论是非平凡的。
+Jaffe and Witten write: for a compact simple gauge group \(G\), prove that a non-trivial quantum Yang–Mills theory exists on \(\mathbb{R}^4\) and has a mass gap \(\Delta>0\). A mass gap means that the Hamiltonian has no spectrum above the vacuum and below \(\Delta\). Existence includes the axiomatic properties cited in that text, and the theory is non-trivial.
 
-## 2. 官方题面的内容，按原题的概括
+## 2. The content of the official problem statement, following the summary of the original problem
 
-2026-12-20，对官方题面的概括是：那个 \(G\) 场论在短距离表现得跟光子一样无质量，到了长距离，因为某种机制生出大于 0 的质量，而且这个结构要稳定。
+On 2026-12-20, the official problem statement was summarized as follows: at short distances, this \(G\) field theory behaves like a photon and is massless; at long distances, some mechanism produces a mass greater than 0, and this structure must be stable.
 
-这是对原题的描述。官方题面推到的就是这句话。官方要求的质量隙是：真空的每个激发能量至少是 \(\Delta>0\)，并且质量 \(m<\infty\)。这个描述读的就是这件事：长距离生出大于 0 的质量，而且这个大于 0 的质量不塌掉。官方所说的非平凡，内容是这个结构不是光子那种结构。
+This is a description of the original problem. The official problem statement leads to precisely this statement. The mass gap required by the official problem means that every excitation of the vacuum has energy at least \(\Delta>0\), and that the mass satisfies \(m<\infty\). The description reads this as follows: at long distances a mass greater than 0 is produced, and this mass greater than 0 does not collapse. Non-triviality in the official sense means that this structure is not the structure of a photon.
 
-## 3. 长距离生出的质量从哪里来
+## 3. Where the mass produced at long distances comes from
 
-同一天接着读：如果它们之间有类似水滴的构造，聚在一起之后再抽离，就会有一种黏连，原理上会有微质量诞生。两个小石子不会这样黏连，水滴会。
+The reading on the same day continued: if there is a construction between them similar to water drops, gathering them together and then pulling them apart produces a kind of adhesion, and in principle a micro-mass is born. Two small pebbles do not adhere in this way, but water drops do.
 
-随后对比说清楚：光子像石子，拉开不黏连。\(SU(2)\) 像水滴，拉开后有黏连。
+The subsequent comparison made this clear: the photon is like a pebble, and pulling it apart produces no adhesion. \(SU(2)\) is like a water drop, and pulling it apart produces adhesion.
 
-短距离就算耦合走到 0，到长距离也只是本质是一体，然后到达一个极限分开的状态。不动没有质量，动了、分开了，就有质量。
+Even if the coupling goes to 0 at short distances, at long distances the field is essentially still a single whole, and then reaches a limiting state of separation. Without motion there is no mass; once it moves and separates, there is mass.
 
-场整体是一个水滴，被分离成两部分，中间是无规则的拓扑抖动。这个抖动是质量诞生的地方。
+The field as a whole is one water drop, separated into two parts. Between them is irregular topological jitter. This jitter is where the mass is born.
 
-所以长距离生出的那一点大于 0 的质量，就是群被拉开后，由中间的拓扑关系生出的微质量 \(\mu\)。
+Thus, the small mass greater than 0 produced at long distances is the micro-mass \(\mu\) produced by the intervening topological relation after the group is pulled apart.
 
-## 4. 结构稳定
+## 4. Stability of the structure
 
-结构要稳定，就是这一点微质量在任何正物理尺度都有效。也就是每一个 \(L_{\mathrm{phys}}>0\) 上，这一点微质量仍是有限的正数。
+For the structure to be stable, this micro-mass must be effective at every positive physical scale. That is, for every \(L_{\mathrm{phys}}>0\), this micro-mass remains a finite positive number.
 
-\(SU(2)\) 没有 \(U(1)\) 型相切断。拉开的过程不会在某个尺度被切断，所以这一点微质量不会在正物理尺度上消失。
+\(SU(2)\) has no \(U(1)\)-type phase cutoff. The process of pulling apart is not cut off at any scale, so this micro-mass does not disappear at any positive physical scale.
 
-## 5. 存在与非平凡
+## 5. Existence and non-triviality
 
-非平凡，是这个结构不是光子那种拉开不黏连的结构。\(SU(2)\) 能把扭转落到零作用量，\(U(1)\) 没有这座谷。这是对照，说明生出微质量的是 \(SU(2)\) 被拉开后的拓扑关系，不是光子。
+Non-triviality means that this structure is not like that of a photon, which produces no adhesion when pulled apart. \(SU(2)\) can bring the twist down to zero action, whereas \(U(1)\) has no such valley. This contrast shows that the micro-mass is produced by the topological relation of \(SU(2)\) after it is pulled apart, not by a photon.
 
-存在，就是这个拉开后的构造本身。它在每一个正物理尺度上给出这一点微质量。连续极限公理不另立成必须步骤。
+Existence means the pulled-apart construction itself. It gives this micro-mass at every positive physical scale. The continuum-limit axioms are not introduced as a separate required step.
 
-官方写的紧单群，就是被拉开的 \(SU(2)\)。
+The compact simple group in the official statement is the \(SU(2)\) that is pulled apart.
 
-## 6. 推到的句子
+## 6. The resulting statement
 
-因此，官方题面要证的存在、非平凡和质量隙，就是：
+Therefore, the existence, non-triviality, and mass gap to be proved for the official problem amount to the following:
 
-群被拉开后，由拓扑关系生出一点微质量，并且任何正物理尺度都有效。即每一个 \(L_{\mathrm{phys}}>0\) 上
+After the group is pulled apart, a topological relation gives birth to a little micro-mass, and this is effective at every positive physical scale. That is, for every \(L_{\mathrm{phys}}>0\),
 
 \[
 0<\mu^{SU(2)}(L_{\mathrm{phys}})<+\infty.
 \]
 
-这句话的证明已经写在 `original_problem_join_20261227.md`。拓扑关系是
+The proof of this statement is written in `original_problem_join_20261227.md`. The topological relation is
 
 \[
 \mu=-\ln\tanh\Bigl(\frac{|\Delta F_{\mathrm{twist}}|}{2}\Bigr),
@@ -58,6 +58,6 @@ Jaffe–Witten 写的是：对紧单规范群 \(G\)，证明 \(\mathbb{R}^4\) �
 \Delta F_{\mathrm{twist}}=-\ln\frac{Z_{\mathrm{twist}}}{Z_{\mathrm{per}}}.
 \]
 
-每一个 \(L_{\mathrm{phys}}>0\) 上 \(0<\Delta F<+\infty\)，所以 \(0<\mu<+\infty\)。
+For every \(L_{\mathrm{phys}}>0\), \(0<\Delta F<+\infty\), and therefore \(0<\mu<+\infty\).
 
-官方题面推到这句话，而这句话已经证完。这句话闭合的就是官方原题。
+The official problem statement leads to this statement, and this statement has already been proved. This statement closes the official original problem.

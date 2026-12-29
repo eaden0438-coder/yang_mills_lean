@@ -228,6 +228,48 @@ theorem twistEater_total_action_zero {L : ℕ} (hL : 2 ≤ L) :
   · exact twistEater_plaq_action_zero hL x μ ν hμν
   · rfl
 
+
+/-- Any element g ∈ SU(2) commuting with the twist-eater generators i and j
+    lies in the center {1, -1} = {±I}. -/
+theorem twistEater_centralizer (g : SU2)
+    (h1 : g.mul SU2.qi = SU2.qi.mul g)
+    (h2 : g.mul SU2.qj = SU2.qj.mul g) :
+    g = SU2.one ∨ g = SU2.negOne := by
+  have hc : g.c = 0 := by
+    have := congrArg SU2.d h1
+    simp [SU2.mul, SU2.qi] at this
+    linarith
+  have hd : g.d = 0 := by
+    have := congrArg SU2.c h1
+    simp [SU2.mul, SU2.qi] at this
+    linarith
+  have hb : g.b = 0 := by
+    have := congrArg SU2.d h2
+    simp [SU2.mul, SU2.qj] at this
+    linarith
+  have hnorm := g.norm_sq
+  rw [hb, hc, hd] at hnorm
+  have ha2 : g.a ^ 2 = 1 := by linarith
+  have ha : g.a = 1 ∨ g.a = -1 := by
+    have hfac : (g.a - 1) * (g.a + 1) = 0 := by nlinarith
+    rcases mul_eq_zero.mp hfac with h | h
+    · left; linarith
+    · right; linarith
+  rcases ha with ha1 | ham1
+  · left; ext <;> simp [SU2.one, ha1, hb, hc, hd]
+  · right; ext <;> simp [SU2.negOne, ham1, hb, hc, hd]
+
+/-- Exact characterization of the twist-eater centralizer: {g ∈ SU(2) | [g,i]=1, [g,j]=1} = {±I}. -/
+theorem twistEater_centralizer_iff (g : SU2) :
+    (g.mul SU2.qi = SU2.qi.mul g ∧ g.mul SU2.qj = SU2.qj.mul g) ↔
+    (g = SU2.one ∨ g = SU2.negOne) := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact twistEater_centralizer g h1 h2
+  · rintro (rfl | rfl)
+    · constructor <;> ext <;> simp [SU2.mul, SU2.one, SU2.qi, SU2.qj]
+    · constructor <;> ext <;> simp [SU2.mul, SU2.negOne, SU2.qi, SU2.qj]
+
 end AlgebraicTwistEater
 
 

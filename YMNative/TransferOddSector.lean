@@ -16,17 +16,17 @@
 
     0 < μ^{SU(2)}(L_phys) < +∞.
 
-  原题，放在开头。
+  The original problem, stated as follows at the beginning.
 
-  Jaffe–Witten 官方题面：对紧单规范群 G，证明 R^4 上存在一个非平凡的
-  量子杨–米尔斯理论，并且它有质量隙 Δ > 0。存在性包括至少达到文中所引的
-  公理性质。质量隙指哈密顿量 H 在区间 (0, Δ) 上没有谱，并且质量有限。
+  The official Jaffe–Witten problem: for a compact simple gauge group G, prove that a non-trivial
+  quantum Yang–Mills theory exists on R^4 and has a mass gap Δ > 0. Existence includes axiomatic properties
+  at least as strong as those cited in that text. A mass gap means that the Hamiltonian H has no spectrum in the interval (0, Δ) and that the mass is finite.
 
-  后面证明的原题用的描述是：群被拉开后，拓扑关系生出一点微质量，并且
-  任何正物理尺度都有效，即每一个 L_phys > 0 上 0 < μ^{SU(2)} < +∞。
-  推导出来的这句话，闭合的就是开头的官方原题。
+  The description used for the original problem proved below is: after the group is pulled apart, a topological relation gives birth to a little micro-mass,
+  and this is effective at every positive physical scale, that is, 0 < μ^{SU(2)} < +∞ for every L_phys > 0.
+  This derived statement closes the official original problem placed at the beginning.
 
-  方向是从开头的官方原题，接到已经证明的落点 landing_closed_pi。
+  The direction is from the official original problem at the beginning to the already proved landing landing_closed_pi.
 -/
 
 import YMNative.SheetFullMeasureClosure
@@ -4168,32 +4168,56 @@ theorem deltaFPi_le_eight_beta (β : ℝ) (hβ : 0 ≤ β) :
     Gibbs average on the product Haar measure equals Z_twist / Z_per.
     The even/odd decomposition and the positive odd contribution give that
     ratio strictly between 0 and 1, so 0 < ΔF ≤ 8 β_eff and the micro-mass
-    is positive. -/
-theorem landing_closed_pi
-    (b0 Λ : ℝ) :
+    is positive. General landing for ANY positive finite effective coupling β_eff(L_phys) > 0. -/
+theorem landing_closed_pi_of_betaEff
+    (β_eff : ℝ → ℝ) (hβ_eff : MicroMassClosure.PositiveFiniteBetaEff β_eff) :
     ∀ Lphys : ℝ, 0 < Lphys →
-      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧
-      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤
-        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧
-      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)) := by
-  intro Lphys _hL
-  have hβ : 0 < MicroMassClosure.ymRunningBetaEff b0 Λ Lphys := betaEff_pos_finite b0 Λ Lphys
-  have hpos := deltaFPi_pos (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) hβ
+      0 < deltaFPi (β_eff Lphys) ∧
+      deltaFPi (β_eff Lphys) ≤ 8 * β_eff Lphys ∧
+      0 < MicroMassClosure.microMass (deltaFPi (β_eff Lphys)) := by
+  intro Lphys hL
+  have hβ : 0 < β_eff Lphys := hβ_eff.pos Lphys hL
+  have hpos := deltaFPi_pos (β_eff Lphys) hβ
   exact ⟨hpos, deltaFPi_le_eight_beta _ (le_of_lt hβ),
     microMass_pos_of_deltaF_pos hpos⟩
 
-/-- 开头的官方原题，接到已经证明的落点。
-    官方要求存在一个非平凡理论，并且有质量隙 Δ > 0。
-    做到的事情就是：每一个 L_phys > 0 上，拉开后的拓扑微质量为正，
-    并且 ΔF 有上界，所以微质量有限。 -/
-theorem official_original_problem_at_start
-    (b0 Λ : ℝ) :
+/-- UV asymptotic-freedom landing for β_eff^{UV}(L) = -2 b₀ log(L Λ) on 0 < L Λ < 1. -/
+theorem landing_closed_pi_asymptotic
+    (b0 Λ : ℝ) (hb0 : 0 < b0) (hΛ : 0 < Λ) :
+    ∀ Lphys : ℝ, 0 < Lphys → Lphys * Λ < 1 →
+      0 < deltaFPi (MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys) ∧
+      deltaFPi (MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys) ≤
+        8 * MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys ∧
+      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys)) := by
+  intro Lphys hL huv
+  have hβ : 0 < MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys :=
+    MicroMassClosure.ymAsymptoticBetaEff_pos hb0 hΛ hL huv
+  have hpos := deltaFPi_pos (MicroMassClosure.ymAsymptoticBetaEff b0 Λ Lphys) hβ
+  exact ⟨hpos, deltaFPi_le_eight_beta _ (le_of_lt hβ),
+    microMass_pos_of_deltaF_pos hpos⟩
+
+theorem landing_closed_pi
+    (b0 Λ : ℝ) (hb0 : 0 < b0) (hΛ : 0 < Λ) :
     ∀ Lphys : ℝ, 0 < Lphys →
       0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧
       deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤
         8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧
       0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)) :=
-  landing_closed_pi b0 Λ
+  landing_closed_pi_of_betaEff (MicroMassClosure.ymRunningBetaEff b0 Λ)
+    (MicroMassClosure.ymRunningBetaEff_positiveFinite hb0 hΛ)
+
+/-- The official original problem at the beginning, joined to the already proved landing.
+    The official problem requires the existence of a non-trivial theory with a mass gap Δ > 0.
+    What has been established is that, for every L_phys > 0, the topological micro-mass produced by pulling the group apart is positive,
+    and ΔF has an upper bound, so the micro-mass is finite. -/
+theorem official_original_problem_at_start
+    (b0 Λ : ℝ) (hb0 : 0 < b0) (hΛ : 0 < Λ) :
+    ∀ Lphys : ℝ, 0 < Lphys →
+      0 < deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ∧
+      deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys) ≤
+        8 * MicroMassClosure.ymRunningBetaEff b0 Λ Lphys ∧
+      0 < MicroMassClosure.microMass (deltaFPi (MicroMassClosure.ymRunningBetaEff b0 Λ Lphys)) :=
+  landing_closed_pi b0 Λ hb0 hΛ
 
 end TransferOddSector
 end YMNative

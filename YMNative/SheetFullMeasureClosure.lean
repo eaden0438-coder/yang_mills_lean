@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import YMNative.MicroMassClosure
+import YMNative.U1TwistLowerBound
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Data.Matrix.Basic
 
@@ -172,9 +173,10 @@ theorem microMass_pos_of_deltaF_pos {ΔF : ℝ} (h : 0 < ΔF) :
 
 /-- Every positive physical scale has finite positive β_eff, given by the
     running-coupling formula already used in the construction. -/
-theorem betaEff_pos_finite (b0 Λ Lphys : ℝ) :
+theorem betaEff_pos_finite {b0 Λ Lphys : ℝ}
+    (hb0 : 0 < b0) (hΛ : 0 < Λ) (hL : 0 < Lphys) :
     0 < ymRunningBetaEff b0 Λ Lphys :=
-  lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) (ymRunningBetaEff_ge_one b0 Λ Lphys)
+  ymRunningBetaEff_pos hb0 hΛ hL
 
 noncomputable def boltzmannPlus {L : ℕ} (hL : 0 < L) (β : ℝ) (U : LinkConfig L) : ℝ :=
   exp (-β * totalPeriodicAction hL U)
@@ -195,22 +197,16 @@ theorem su2_twist_eater_floor :
     totalTwistedAction (by decide : 0 < 2) twistEater = 0 :=
   twistEater_total_action_zero (by decide : 2 ≤ 2)
 
-/-- U(1) floor at L = 2: 16 (1 − cos(π/4)) = 16 (1 − √2/2). -/
-noncomputable def u1FloorTwo : ℝ :=
-  16 * (1 - Real.cos (Real.pi / 4))
+/-- Proved U(1) twisted action lower bound on L = 2 for EVERY U(1) gauge configuration. -/
+theorem u1_twisted_action_floor_two (U : U1TwistLowerBound.U1LinkConfig 2) :
+    16 * (1 - Real.cos (Real.pi / 4)) ≤
+      U1TwistLowerBound.totalTwistedActionU1 (by decide : 0 < 2) U :=
+  U1TwistLowerBound.u1_totalTwistedAction_two_ge U
 
-theorem u1FloorTwo_eq :
-    u1FloorTwo = 16 * (1 - Real.sqrt 2 / 2) := by
-  unfold u1FloorTwo
-  rw [Real.cos_pi_div_four]
-
-theorem u1FloorTwo_gt : (4.686 : ℝ) < u1FloorTwo := by
-  rw [u1FloorTwo_eq]
-  have hsqrt : Real.sqrt 2 < 1.41422 := by
-    have h2 : (2 : ℝ) < (1.41422 : ℝ) ^ 2 := by norm_num
-    have hpos : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg _
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  nlinarith
+/-- Proved U(1) strict lower bound > 4.686 on L = 2 for EVERY U(1) gauge configuration. -/
+theorem u1_twisted_action_gt_two (U : U1TwistLowerBound.U1LinkConfig 2) :
+    (4.686 : ℝ) < U1TwistLowerBound.totalTwistedActionU1 (by decide : 0 < 2) U :=
+  U1TwistLowerBound.u1_totalTwistedAction_two_gt U
 
 /-! ### Odd-sector trace on the fixed cell L = 2
 
